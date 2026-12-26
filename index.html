@@ -1,69 +1,69 @@
 <!DOCTYPE html>
-<html lang="zh-Hans">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>玉盘连词 · So Clover 中文原型</title>
+  <title>So Clover++ · 玉盘连词 (Chinese Prototype)</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a href="#main-board" class="skip-link">跳至游戏面板</a>
+  <a href="#main-board" class="skip-link">Skip to game board</a>
 
   <header class="site-header">
     <div class="brand">
       <span class="seal-mark" aria-hidden="true">连</span>
       <div>
-        <h1>玉盘连词 <span class="brand-sub">So Clover 中文原型</span></h1>
-        <p class="brand-tagline">每条外边连接两个词 · 旋转排布 · 写下你的联想词</p>
+        <h1>So Clover++ <span class="brand-sub" lang="zh-Hans">玉盘连词</span></h1>
+        <p class="brand-tagline">Connect 2 Chinese words on each outer edge · Rotate cards · Write your clue</p>
       </div>
     </div>
 
     <div class="header-controls">
-      <div class="shape-switcher" role="group" aria-label="选择底盘形状">
+      <div class="shape-switcher" role="group" aria-label="Choose placemat shape">
         <button type="button" class="shape-btn" data-sides="3" aria-pressed="false">
-          <span class="shape-name">三才玉印</span>
-          <span class="shape-meta">3边 · 3卡</span>
+          <span class="shape-name">Jade Seal · <span lang="zh-Hans">三才</span></span>
+          <span class="shape-meta">3 sides · 3 cards</span>
         </button>
         <button type="button" class="shape-btn" data-sides="4" aria-pressed="true">
-          <span class="shape-name">海棠花窗</span>
-          <span class="shape-meta">4边 · 4卡</span>
+          <span class="shape-name">Begonia · <span lang="zh-Hans">海棠</span></span>
+          <span class="shape-meta">4 sides · 4 cards</span>
         </button>
         <button type="button" class="shape-btn" data-sides="5" aria-pressed="false">
-          <span class="shape-name">五瓣梅花</span>
-          <span class="shape-meta">5边 · 5卡</span>
+          <span class="shape-name">Plum Blossom · <span lang="zh-Hans">梅花</span></span>
+          <span class="shape-meta">5 sides · 5 cards</span>
         </button>
       </div>
 
-      <div class="toggle-group" role="group" aria-label="显示选项">
-        <button type="button" id="toggle-pinyin" class="pill-btn" aria-pressed="true">拼音</button>
-        <button type="button" id="toggle-english" class="pill-btn" aria-pressed="false">English</button>
-        <button type="button" id="open-party-btn" class="pill-btn pill-accent">多人局</button>
-        <button type="button" id="open-help-btn" class="pill-btn">玩法与词库</button>
+      <div class="toggle-group" role="group" aria-label="Display options">
+        <button type="button" id="toggle-pinyin" class="pill-btn" aria-pressed="true">Pinyin</button>
+        <button type="button" id="toggle-english" class="pill-btn" aria-pressed="true">English</button>
+        <button type="button" id="open-party-btn" class="pill-btn pill-accent">Party Round</button>
+        <button type="button" id="open-help-btn" class="pill-btn">Rules &amp; Words</button>
       </div>
     </div>
   </header>
 
   <main id="main-board" class="workspace" tabindex="-1">
-    <section class="board-stage" aria-label="玉盘底盘区域">
+    <section class="board-stage" aria-label="Placemat board">
       <div class="stage-toolbar">
-        <div class="mode-badge" id="mode-badge">出题模式 · 自由旋转与联想</div>
+        <div class="mode-badge" id="mode-badge">Edit Mode · Begonia (4 sides)</div>
         <div class="stage-actions">
-          <button type="button" id="btn-new-deal" class="btn btn-primary">发新牌</button>
-          <button type="button" id="btn-auto-place" class="btn btn-secondary">随机摆牌</button>
-          <button type="button" id="btn-clear-board" class="btn btn-ghost">全部收回</button>
+          <button type="button" id="btn-new-deal" class="btn btn-primary">New Deal</button>
+          <button type="button" id="btn-auto-place" class="btn btn-secondary">Auto-Place</button>
+          <button type="button" id="btn-clear-board" class="btn btn-ghost">Clear Board</button>
         </div>
       </div>
 
       <div class="board-canvas-wrap" id="board-canvas-wrap">
         <div id="privacy-curtain" class="privacy-curtain" hidden>
           <div class="privacy-card">
-            <p class="privacy-kicker" id="privacy-kicker">多人轮流 · 秘密出题</p>
-            <h2 id="privacy-title">请将屏幕交给 玩家 1</h2>
-            <p class="privacy-desc" id="privacy-desc">其他玩家请暂时回避，点击下方按钮开始查看你的词卡并写下联想词。</p>
-            <button type="button" id="btn-privacy-ready" class="btn btn-primary">我是该玩家 · 开始</button>
+            <p class="privacy-kicker" id="privacy-kicker">Party Round · Secret Clue Writing</p>
+            <h2 id="privacy-title">Pass screen to Player 1</h2>
+            <p class="privacy-desc" id="privacy-desc">Other players look away. Click below to view your cards and write your clues.</p>
+            <button type="button" id="btn-privacy-ready" class="btn btn-primary">I'm Player 1 · Start</button>
           </div>
         </div>
-        <svg id="board-svg" class="board-svg" viewBox="0 0 1000 1000" role="img" aria-label="中文连词底盘与词卡">
+        <svg id="board-svg" class="board-svg" viewBox="0 0 1000 1000" role="img" aria-label="Chinese word-association placemat and cards">
           <defs>
             <radialGradient id="jade-grad" cx="45%" cy="35%" r="70%">
               <stop offset="0%" stop-color="#2c695c"/>
@@ -93,39 +93,39 @@
       </div>
 
       <p class="board-hint" id="board-hint">
-        双击或右键词卡可顺时针旋转；单击选中手牌或底盘词卡后点击另一卡槽即可放置或互换。
+        Double-click or right-click a card to rotate (or press R). Click two cards to swap, or drag from the tray.
       </p>
     </section>
 
-    <aside class="side-panel" aria-label="手牌与线索面板">
+    <aside class="side-panel" aria-label="Card tray and clues">
       <div class="panel-card playtest-card">
         <div class="panel-header">
-          <h2>猜题测试 <span class="panel-sub">Playtest</span></h2>
+          <h2>Playtest <span class="panel-sub">Guess Mode</span></h2>
           <label class="decoy-check">
             <input type="checkbox" id="chk-decoy" checked>
-            <span>加入 1 张干扰牌</span>
+            <span>+ 1 decoy card</span>
           </label>
         </div>
         <p class="panel-desc" id="playtest-desc">
-          放满词卡并写好每条边的联想词后，可以打乱词卡自己试猜，或交给朋友还原！
+          Once all cards are placed and clues are written, shuffle the cards to test guessing or hand it to a friend.
         </p>
         <div class="playtest-actions" id="playtest-actions">
-          <button type="button" id="btn-start-guess" class="btn btn-accent">打乱词卡 · 开始猜题</button>
+          <button type="button" id="btn-start-guess" class="btn btn-accent">Shuffle &amp; Test Guessing</button>
         </div>
         <div class="guess-result" id="guess-result" aria-live="polite" hidden></div>
       </div>
 
       <div class="panel-card tray-card">
         <div class="panel-header">
-          <h2>手牌区 <span class="panel-sub" id="tray-count">0 张</span></h2>
-          <button type="button" id="btn-draw-extra" class="btn-link">+ 抽一张替换牌</button>
+          <h2>Card Tray <span class="panel-sub" id="tray-count">0 cards</span></h2>
+          <button type="button" id="btn-draw-extra" class="btn-link">+ Draw extra card</button>
         </div>
-        <div id="card-tray" class="card-tray" aria-label="未放置的词卡"></div>
+        <div id="card-tray" class="card-tray" aria-label="Unplaced cards"></div>
       </div>
 
       <div class="panel-card summary-card">
         <div class="panel-header">
-          <h2>各边连词一览</h2>
+          <h2>Edge Summary</h2>
         </div>
         <ul id="edge-summary-list" class="edge-summary-list"></ul>
       </div>
@@ -136,30 +136,30 @@
 
   <dialog id="help-dialog" class="modal-dialog" aria-labelledby="help-dialog-title" closedby="any">
     <div class="modal-header">
-      <h2 id="help-dialog-title">玩法说明与自定义词库</h2>
+      <h2 id="help-dialog-title">How to Play &amp; Custom Word Pool</h2>
       <form method="dialog">
-        <button type="submit" class="icon-close-btn" aria-label="关闭窗口">✕</button>
+        <button type="submit" class="icon-close-btn" aria-label="Close dialog">✕</button>
       </form>
     </div>
     <div class="modal-body">
       <section>
-        <h3>如何试玩中文版？</h3>
+        <h3>How to Playtest</h3>
         <ol class="help-list">
-          <li><strong>选择底盘：</strong>支持 3 边（三才玉印）、4 边（海棠花窗，经典规格）、5 边（五瓣梅花）。无论几条边，每条外边都恰好由<strong>两个词</strong>组成。</li>
-          <li><strong>摆放与旋转：</strong>点击词卡即可旋转（或使用卡片上的 ↺ / ↻ 按钮，选中后也可按键盘 <kbd>R</kbd> 旋转）。先点击一张卡，再点击目标卡槽即可放入或互换位置。</li>
-          <li><strong>写下联想词：</strong>在底盘每条外边的输入框里，写下一个能同时关联这两个词的中文线索词（不能包含原词里的字）。</li>
-          <li><strong>猜题测试：</strong>写好线索后，点“打乱词卡 · 开始猜题”，系统会保留你的线索并打乱词卡（可选加 1 张干扰牌），方便测试中文联想是否清晰好猜！</li>
+          <li><strong>Pick a placemat:</strong> Choose 3 sides (Jade Seal), 4 sides (Begonia, classic layout), or 5 sides (Plum Blossom). Every outer edge always pairs <strong>2 words</strong> using universal square cards.</li>
+          <li><strong>Place &amp; rotate:</strong> Double-click, double-tap, or right-click a placed card to rotate 90° (or select it and press <kbd>R</kbd>). Click two cards to swap, or drag cards from the tray.</li>
+          <li><strong>Write connecting clues:</strong> Type a Chinese clue for each pair of outer words (avoiding characters already in either word). Click <strong>?</strong> beside any input for word meanings and an example clue.</li>
+          <li><strong>Test or play a Party Round:</strong> Use <strong>Shuffle &amp; Test Guessing</strong> solo, or click <strong>Party Round</strong> in the header for a Wavelength-style 2–6 player pass-and-play game.</li>
         </ol>
       </section>
 
       <section class="custom-pool-section">
-        <h3>自定义词库（可选）</h3>
-        <p class="panel-desc">每行输入一个中文词（可用逗号或空格分隔）。留空则使用内置的 200+ 精选中文词库。</p>
-        <label for="custom-words-input" class="visually-hidden">自定义中文词库</label>
-        <textarea id="custom-words-input" rows="5" placeholder="例如：月亮, 饺子, 功夫, 夜市, 闪电, 灯笼, 熊猫, 茶馆..."></textarea>
+        <h3>Custom Word Pool (Optional)</h3>
+        <p class="panel-desc">Enter Chinese words separated by commas, spaces, or new lines. Leave blank to use the built-in 175+ curated pool.</p>
+        <label for="custom-words-input" class="visually-hidden">Custom Chinese word pool</label>
+        <textarea id="custom-words-input" rows="5" placeholder="e.g. 月亮, 饺子, 功夫, 夜市, 闪电, 灯笼, 熊猫, 茶馆..."></textarea>
         <div class="modal-actions">
-          <button type="button" id="btn-apply-custom-pool" class="btn btn-primary">应用词库并发新牌</button>
-          <button type="button" id="btn-reset-default-pool" class="btn btn-ghost">恢复内置词库</button>
+          <button type="button" id="btn-apply-custom-pool" class="btn btn-primary">Apply &amp; Deal</button>
+          <button type="button" id="btn-reset-default-pool" class="btn btn-ghost">Reset Default Pool</button>
         </div>
       </section>
     </div>
@@ -167,38 +167,38 @@
 
   <dialog id="party-dialog" class="modal-dialog" aria-labelledby="party-dialog-title" closedby="any">
     <div class="modal-header">
-      <h2 id="party-dialog-title">多人派对局 · Wavelength 节奏</h2>
+      <h2 id="party-dialog-title">Party Round · Wavelength Flow</h2>
       <form method="dialog">
-        <button type="submit" class="icon-close-btn" aria-label="关闭多人局设置">✕</button>
+        <button type="submit" class="icon-close-btn" aria-label="Close party round setup">✕</button>
       </form>
     </div>
     <div class="modal-body">
       <p class="panel-desc">
-        先由每位玩家依次秘密出题（写好自己的玉盘线索），全部提交后再逐盘揭晓，大家一起讨论并移动/旋转词卡还原计分！
+        Each player secretly writes clues for their own board behind a privacy screen. Once everyone submits, boards are revealed 1 by 1 for the whole group to discuss, move/rotate cards, and score together.
       </p>
       <div class="party-setup-row">
-        <label for="party-player-count" class="party-label">玩家人数</label>
+        <label for="party-player-count" class="party-label">Players</label>
         <select id="party-player-count" class="party-select">
-          <option value="2">2 位玩家</option>
-          <option value="3" selected>3 位玩家</option>
-          <option value="4">4 位玩家</option>
-          <option value="5">5 位玩家</option>
-          <option value="6">6 位玩家</option>
+          <option value="2">2 Players</option>
+          <option value="3" selected>3 Players</option>
+          <option value="4">4 Players</option>
+          <option value="5">5 Players</option>
+          <option value="6">6 Players</option>
         </select>
       </div>
       <div id="party-names-grid" class="party-names-grid"></div>
       <div class="modal-actions">
-        <button type="button" id="btn-start-party" class="btn btn-accent">开始多人局</button>
-        <button type="button" id="btn-cancel-party" class="btn btn-ghost">返回自由练习</button>
+        <button type="button" id="btn-start-party" class="btn btn-accent">Start Party Round</button>
+        <button type="button" id="btn-cancel-party" class="btn btn-ghost">Back to Free Play</button>
       </div>
     </div>
   </dialog>
 
   <dialog id="hint-dialog" class="modal-dialog hint-dialog" aria-labelledby="hint-dialog-title" closedby="any">
     <div class="modal-header">
-      <h2 id="hint-dialog-title">连词灵感与词义解析</h2>
+      <h2 id="hint-dialog-title">Word Breakdown &amp; Clue Ideas</h2>
       <form method="dialog">
-        <button type="submit" class="icon-close-btn" aria-label="关闭解析窗口">✕</button>
+        <button type="submit" class="icon-close-btn" aria-label="Close clue explainer">✕</button>
       </form>
     </div>
     <div class="modal-body" id="hint-dialog-body"></div>

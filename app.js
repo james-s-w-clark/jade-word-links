@@ -7,7 +7,7 @@ const CARD_SIDES = 4; // Universal 4-word square cards across all placemat shape
 const BOARD_CONFIGS = {
   3: {
     sides: 3,
-    name: "三才玉印",
+    name: "Jade Seal · 三才",
     cx: 500,
     cy: 535,
     startAngleDeg: -90,
@@ -20,11 +20,11 @@ const BOARD_CONFIGS = {
     wordBoxH: 38,
     zhSize: 20,
     subSize: 10,
-    sideNames: ["右斜边", "底边", "左斜边"],
+    sideNames: ["Right Edge", "Bottom Edge", "Left Edge"],
   },
   4: {
     sides: 4,
-    name: "海棠花窗",
+    name: "Begonia · 海棠",
     cx: 500,
     cy: 500,
     startAngleDeg: -135,
@@ -37,11 +37,11 @@ const BOARD_CONFIGS = {
     wordBoxH: 44,
     zhSize: 24,
     subSize: 11.5,
-    sideNames: ["上边", "右边", "下边", "左边"],
+    sideNames: ["Top Edge", "Right Edge", "Bottom Edge", "Left Edge"],
   },
   5: {
     sides: 5,
-    name: "五瓣梅花",
+    name: "Plum Blossom · 梅花",
     cx: 500,
     cy: 512,
     startAngleDeg: -90,
@@ -54,7 +54,7 @@ const BOARD_CONFIGS = {
     wordBoxH: 34,
     zhSize: 17.5,
     subSize: 9.5,
-    sideNames: ["右上瓣", "右下瓣", "底瓣", "左下瓣", "左上瓣"],
+    sideNames: ["Top-Right", "Bottom-Right", "Bottom", "Bottom-Left", "Top-Left"],
   },
 };
 
@@ -62,7 +62,7 @@ const BOARD_CONFIGS = {
 const state = {
   sides: 4,
   showPinyin: true,
-  showEnglish: false,
+  showEnglish: true,
   mode: "edit", // "edit" | "guess"
   customPool: null, // array of { zh, py, en } or null
   cards: [], // all cards in current session: { id, words: [{zh, py, en}, ...] }
@@ -275,7 +275,7 @@ function dealNewCards({ autoPlace = true } = {}) {
   for (let i = 0; i < sides; i++) {
     state.cards.push({
       id: `card-${nextCardNum++}`,
-      label: `卡 ${i + 1}`,
+      label: `Card ${i + 1}`,
       words: wordsStream.slice(i * CARD_SIDES, (i + 1) * CARD_SIDES),
     });
   }
@@ -299,7 +299,7 @@ function dealNewCards({ autoPlace = true } = {}) {
   }
 
   renderAll();
-  announce(`已发出 ${sides} 张新词卡。`);
+  announce(`Dealt ${sides} new cards.`);
 }
 
 function drawExtraCard() {
@@ -313,14 +313,14 @@ function drawExtraCard() {
 
   const card = {
     id: `card-${nextCardNum++}`,
-    label: `新卡 ${nextCardNum - 1}`,
+    label: `Extra ${nextCardNum - 1}`,
     words,
   };
   state.cards.push(card);
   state.tray.push(card.id);
   state.selected = { source: "tray", cardId: card.id };
   renderAll();
-  announce(`已抽出一张替换词卡放入手牌区。`);
+  announce("Drew an extra card into the tray.");
 }
 
 function autoPlaceCards() {
@@ -341,7 +341,7 @@ function autoPlaceCards() {
   state.selected = null;
   state.checkFeedback = null;
   renderAll();
-  announce("已自动摆放剩余词卡。");
+  announce("Auto-placed remaining cards onto the board.");
 }
 
 function clearBoard() {
@@ -351,7 +351,7 @@ function clearBoard() {
   state.selected = null;
   state.checkFeedback = null;
   renderAll();
-  announce("已将底盘上的词卡全部收回手牌区。");
+  announce("Returned all cards to the tray.");
 }
 
 function rotateSlot(slotIndex, delta) {
@@ -360,7 +360,7 @@ function rotateSlot(slotIndex, delta) {
   slot.rotation = (slot.rotation + delta + CARD_SIDES) % CARD_SIDES;
   state.checkFeedback = null;
   renderAll();
-  announce(`已旋转第 ${slotIndex + 1} 号卡槽的词卡。`);
+  announce(`Rotated card in slot ${slotIndex + 1}.`);
 }
 
 function removeSlotToTray(slotIndex) {
@@ -371,7 +371,7 @@ function removeSlotToTray(slotIndex) {
   state.selected = null;
   state.checkFeedback = null;
   renderAll();
-  announce(`已将词卡移回手牌区。`);
+  announce("Moved card back to the tray.");
 }
 
 function handleSlotClick(slotIndex) {
@@ -403,7 +403,7 @@ function handleSlotClick(slotIndex) {
     state.selected = { source: "slot", index: slotIndex };
     state.checkFeedback = null;
     renderAll();
-    announce(`已放入第 ${slotIndex + 1} 号卡槽。`);
+    announce(`Placed card in slot ${slotIndex + 1}.`);
     return;
   }
 
@@ -416,7 +416,7 @@ function handleSlotClick(slotIndex) {
     state.selected = { source: "slot", index: slotIndex };
     state.checkFeedback = null;
     renderAll();
-    announce(`已交换第 ${fromIdx + 1} 与第 ${slotIndex + 1} 号卡槽的词卡。`);
+    announce(`Swapped slot ${fromIdx + 1} and slot ${slotIndex + 1}.`);
   }
 }
 
@@ -439,7 +439,7 @@ function handleTrayCardClick(cardId) {
     state.selected = { source: "slot", index: slotIndex };
     state.checkFeedback = null;
     renderAll();
-    announce(`已将手牌放入第 ${slotIndex + 1} 号卡槽。`);
+    announce(`Placed tray card in slot ${slotIndex + 1}.`);
     return;
   }
 
@@ -451,10 +451,10 @@ function handleTrayCardClick(cardId) {
 function startGuessMode() {
   const allPlaced = state.slots.every(Boolean);
   if (!allPlaced) {
-    announce("请先将底盘上的所有卡槽都放满词卡，再开始猜题测试。");
+    announce("Place a card in every slot before starting Guess Mode.");
     els.guessResult.hidden = false;
     els.guessResult.className = "guess-result";
-    els.guessResult.textContent = "请先放满所有卡槽（可以点击「随机摆牌」），再开始猜题测试。";
+    els.guessResult.textContent = "Fill all card slots first (or click Auto-Place) before starting Guess Mode.";
     return;
   }
 
@@ -472,7 +472,7 @@ function startGuessMode() {
     const fallback = shuffle(pool);
     const decoy = {
       id: `decoy-${nextCardNum++}`,
-      label: "干扰牌?",
+      label: "Decoy?",
       words: [...fresh, ...fallback].slice(0, CARD_SIDES),
       isDecoy: true,
     };
@@ -484,7 +484,7 @@ function startGuessMode() {
   const shuffledIds = shuffle(cardIds);
   shuffledIds.forEach((id, idx) => {
     const c = getCardById(id);
-    if (c) c.guessLabel = `词卡 ${String.fromCharCode(65 + idx)}`;
+    if (c) c.guessLabel = `Card ${String.fromCharCode(65 + idx)}`;
   });
 
   state.mode = "guess";
@@ -493,7 +493,7 @@ function startGuessMode() {
   state.selected = null;
   state.checkFeedback = null;
   renderAll();
-  announce("已进入猜题测试模式，请根据四周线索还原词卡位置与朝向。");
+  announce("Entered Guess Mode. Place and rotate cards to match the locked clues.");
 }
 
 function checkGuessAnswer() {
@@ -505,7 +505,7 @@ function checkGuessAnswer() {
   const score = matches.filter(Boolean).length;
   state.checkFeedback = { matches, score };
   renderAll();
-  announce(`核对完成：答对 ${score} / ${state.sides} 张词卡。`);
+  announce(`Checked answer: ${score} of ${state.sides} cards correct.`);
 }
 
 function revealSolution() {
@@ -521,7 +521,7 @@ function revealSolution() {
   };
   state.selected = null;
   renderAll();
-  announce("已显示原题正确摆放与旋转朝向。");
+  announce("Revealed the original card positions and orientations.");
 }
 
 function exitGuessMode() {
@@ -537,7 +537,7 @@ function exitGuessMode() {
   state.checkFeedback = null;
   state.selected = null;
   renderAll();
-  announce("已返回出题模式。");
+  announce("Returned to Edit Mode.");
 }
 
 // Rendering: Decorative Chinese Placemat SVG
@@ -803,7 +803,7 @@ function renderSlotsAndCards(geom) {
       "data-slot-index": slotGeom.index,
       role: "button",
       tabindex: "0",
-      "aria-label": `卡槽 ${slotGeom.index + 1}${slotData ? "（已放置词卡）" : "（空）"}`,
+      "aria-label": `Slot ${slotGeom.index + 1}${slotData ? " (occupied)" : " (empty)"}`,
     });
 
     slotPoly.addEventListener("click", () => handleSlotClick(slotGeom.index));
@@ -837,7 +837,7 @@ function renderSlotsAndCards(geom) {
         y: slotGeom.y,
         class: "slot-label",
       });
-      label.textContent = `卡槽 ${slotGeom.index + 1}`;
+      label.textContent = `Slot ${slotGeom.index + 1}`;
       els.slotsLayer.appendChild(label);
       return;
     }
@@ -853,7 +853,7 @@ function renderSlotsAndCards(geom) {
     if (state.checkFeedback) {
       const isMatch = state.checkFeedback.matches[slotGeom.index];
       feedbackClass = isMatch ? " correct" : " incorrect";
-      feedbackLabel = isMatch ? "，核对结果：正确" : "，核对结果：位置或朝向有误";
+      feedbackLabel = isMatch ? ", result: correct" : ", result: wrong slot or rotation";
     }
 
     const cardG = createSvgEl("g", {
@@ -861,7 +861,7 @@ function renderSlotsAndCards(geom) {
       filter: "url(#card-shadow)",
       role: "button",
       tabindex: "0",
-      "aria-label": `第 ${slotGeom.index + 1} 号卡槽的词卡，单击选中，双击或右键顺时针旋转${feedbackLabel}`,
+      "aria-label": `Card in slot ${slotGeom.index + 1}, click to select, double-click or right-click to rotate${feedbackLabel}`,
     });
 
     cardG.addEventListener("click", () => handleSlotClick(slotGeom.index));
@@ -1017,7 +1017,7 @@ function renderSlotsAndCards(geom) {
       btnCCW.type = "button";
       btnCCW.className = "mini-btn";
       btnCCW.textContent = "↺";
-      btnCCW.setAttribute("aria-label", `逆时针旋转卡槽 ${slotGeom.index + 1}`);
+      btnCCW.setAttribute("aria-label", `Rotate slot ${slotGeom.index + 1} counter-clockwise`);
       btnCCW.addEventListener("click", (e) => {
         e.stopPropagation();
         rotateSlot(slotGeom.index, -1);
@@ -1027,7 +1027,7 @@ function renderSlotsAndCards(geom) {
       btnCW.type = "button";
       btnCW.className = "mini-btn";
       btnCW.textContent = "↻";
-      btnCW.setAttribute("aria-label", `顺时针旋转卡槽 ${slotGeom.index + 1}`);
+      btnCW.setAttribute("aria-label", `Rotate slot ${slotGeom.index + 1} clockwise`);
       btnCW.addEventListener("click", (e) => {
         e.stopPropagation();
         rotateSlot(slotGeom.index, 1);
@@ -1037,7 +1037,7 @@ function renderSlotsAndCards(geom) {
       btnRemove.type = "button";
       btnRemove.className = "mini-btn";
       btnRemove.textContent = "↓";
-      btnRemove.setAttribute("aria-label", `移回手牌区`);
+      btnRemove.setAttribute("aria-label", "Return card to tray");
       btnRemove.addEventListener("click", (e) => {
         e.stopPropagation();
         removeSlotToTray(slotGeom.index);
@@ -1099,7 +1099,7 @@ function renderClues(geom) {
       spanB.textContent = wordB ? wordB.zh : "—";
       label.append(spanA, dot, spanB);
     } else {
-      label.textContent = `${edge.name} · 线索`;
+      label.textContent = `${edge.name} · Clue`;
     }
 
     const input = document.createElement("input");
@@ -1107,7 +1107,7 @@ function renderClues(geom) {
     input.id = inputId;
     input.className = "clue-input";
     input.value = state.clues[edge.index] || "";
-    input.placeholder = "输入联想词";
+    input.placeholder = "Type clue...";
     input.readOnly = state.mode === "guess";
     input.autocomplete = "off";
 
@@ -1159,8 +1159,8 @@ function renderClues(geom) {
       helpBtn.setAttribute(
         "aria-label",
         wordA && wordB
-          ? `查看「${wordA.zh}」与「${wordB.zh}」的词义和连词示例`
-          : `${edge.name} 词义与连词示例（需先放满两张词卡）`
+          ? `Explain ${wordA.zh} + ${wordB.zh} and suggest a connecting clue`
+          : `${edge.name} clue helper (place both cards first)`
       );
       helpBtn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -1212,15 +1212,15 @@ function updateHighlightOnly() {
 // Rendering: Card Tray
 function renderTray() {
   els.cardTray.innerHTML = "";
-  els.trayCount.textContent = `${state.tray.length} 张`;
+  els.trayCount.textContent = `${state.tray.length} ${state.tray.length === 1 ? "card" : "cards"}`;
 
   if (state.tray.length === 0) {
     const empty = document.createElement("div");
     empty.className = "tray-empty";
     empty.textContent =
       state.mode === "guess"
-        ? "所有词卡已放上底盘，点击「核对答案」验证！"
-        : "所有词卡都已摆在玉盘上。可点击卡片上的 ↓ 收回，或点右上角抽新牌。";
+        ? "All cards are on the board — click Check Answer when ready!"
+        : "All cards are on the board. Click ↓ on a selected card to return it, or draw an extra card.";
     els.cardTray.appendChild(empty);
     return;
   }
@@ -1249,9 +1249,9 @@ function renderTray() {
     const top = document.createElement("div");
     top.className = "tray-card-top";
     const title = document.createElement("span");
-    title.textContent = state.mode === "guess" ? card.guessLabel || "词卡" : card.label;
+    title.textContent = state.mode === "guess" ? card.guessLabel || "Card" : card.label;
     const hint = document.createElement("span");
-    hint.textContent = isSelected ? "点击底盘卡槽放置" : "点选或拖拽";
+    hint.textContent = isSelected ? "Click a slot to place" : "Click or drag";
     top.append(title, hint);
 
     const wordsWrap = document.createElement("div");
@@ -1278,7 +1278,7 @@ function renderEdgeSummary(geom) {
   ) {
     const li = document.createElement("li");
     li.className = "tray-empty";
-    li.textContent = "屏幕交接中，已隐藏上一位玩家的词卡与线索。";
+    li.textContent = "Hidden while passing the screen to the next player.";
     els.edgeSummaryList.appendChild(li);
     return;
   }
@@ -1309,8 +1309,8 @@ function renderEdgeSummary(geom) {
 
     const wordsEl = document.createElement("span");
     wordsEl.className = "edge-summary-words";
-    const aText = wordA ? wordA.zh : "空";
-    const bText = wordB ? wordB.zh : "空";
+    const aText = wordA ? wordA.zh : "—";
+    const bText = wordB ? wordB.zh : "—";
     wordsEl.innerHTML = `<span>${aText}</span><span class="sep">+</span><span>${bText}</span>`;
 
     const clueWrap = document.createElement("span");
@@ -1318,7 +1318,7 @@ function renderEdgeSummary(geom) {
 
     const clueEl = document.createElement("span");
     clueEl.className = `edge-summary-clue${clue ? "" : " empty"}`;
-    clueEl.textContent = clue || "待填写";
+    clueEl.textContent = clue || "No clue";
     clueWrap.appendChild(clueEl);
 
     const gloss = formatClueGloss(clue);
@@ -1347,27 +1347,27 @@ function renderPrivacyCurtain() {
   const playerName = p.players[p.currentIdx] || "";
 
   if (p.phase === "write-handoff") {
-    els.privacyKicker.textContent = `阶段 1 / 2 · 秘密出题（第 ${p.currentIdx + 1} / ${p.players.length} 位）`;
-    els.privacyTitle.textContent = `请将屏幕交给 ${playerName}`;
+    els.privacyKicker.textContent = `Phase 1 / 2 · Secret Clue Writing (${p.currentIdx + 1} of ${p.players.length})`;
+    els.privacyTitle.textContent = `Pass screen to ${playerName}`;
     els.privacyDesc.textContent =
-      "其他玩家请暂时回避。点击下方按钮查看你的专属词卡并写下每条边的联想词。";
-    els.btnPrivacyReady.textContent = `我是 ${playerName} · 开始出题`;
+      "Other players look away. Click below to view your cards and write connecting clues for each edge.";
+    els.btnPrivacyReady.textContent = `I'm ${playerName} · Start Writing`;
   } else if (p.phase === "reveal-handoff") {
-    els.privacyKicker.textContent = `阶段 2 / 2 · 逐盘揭晓（第 ${p.currentIdx + 1} / ${p.players.length} 盘）`;
-    els.privacyTitle.textContent = `即将揭晓：${playerName} 的玉盘`;
+    els.privacyKicker.textContent = `Phase 2 / 2 · Reveal 1 by 1 (Board ${p.currentIdx + 1} of ${p.players.length})`;
+    els.privacyTitle.textContent = `Up next: ${playerName}'s Board`;
     els.privacyDesc.textContent =
-      `${playerName} 保持微笑不要提示，其余玩家一起讨论并移动/旋转词卡还原！`;
-    els.btnPrivacyReady.textContent = `开始猜 ${playerName} 的玉盘`;
+      `${playerName} stays quiet—everyone else discusses, moves, and rotates the cards to reconstruct the board!`;
+    els.btnPrivacyReady.textContent = `Reveal ${playerName}'s Board`;
   } else if (p.phase === "summary") {
     const totalScore = p.boards.reduce((acc, b) => acc + (b.score || 0), 0);
     const maxScore = p.boards.length * state.sides;
-    els.privacyKicker.textContent = "多人派对局 · 本局总结";
-    els.privacyTitle.textContent = `团队总分：${totalScore} / ${maxScore}`;
+    els.privacyKicker.textContent = "Party Round · Final Score";
+    els.privacyTitle.textContent = `Team Score: ${totalScore} / ${maxScore}`;
     els.privacyDesc.textContent =
       totalScore === maxScore
-        ? "默契满分！所有玉盘全部精准还原！"
-        : "可以在右侧查看每盘得分，或直接再来一局！";
-    els.btnPrivacyReady.textContent = "再来一局（同批玩家）";
+        ? "Perfect sync! Every single board was reconstructed!"
+        : "Check each player's breakdown on the right, or jump into another round.";
+    els.btnPrivacyReady.textContent = "Play Again (Same Players)";
   }
 }
 
@@ -1380,47 +1380,47 @@ function renderModeUI() {
   }
 
   if (state.mode === "edit") {
-    els.modeBadge.textContent = `出题模式 · ${BOARD_CONFIGS[state.sides].name}（${state.sides}边）`;
+    els.modeBadge.textContent = `Edit Mode · ${BOARD_CONFIGS[state.sides].name} (${state.sides} sides)`;
     els.modeBadge.classList.remove("guessing");
     els.boardHint.textContent =
-      "双击或右键词卡可顺时针旋转（选中后也可按 R）；单击两张词卡可互换位置，或拖拽摆放。";
+      "Double-click or right-click a card to rotate (or press R). Click two cards to swap, or drag from the tray.";
     els.playtestDesc.textContent =
-      "放满词卡并写好每条边的联想词后，可以打乱词卡自己试猜，或交给朋友还原！";
+      "Once all cards are placed and clues are written, shuffle the cards to test guessing or hand it to a friend.";
     els.playtestActions.innerHTML = "";
 
     const btnStart = document.createElement("button");
     btnStart.type = "button";
     btnStart.className = "btn btn-accent";
-    btnStart.textContent = "打乱词卡 · 开始猜题";
+    btnStart.textContent = "Shuffle & Test Guessing";
     btnStart.addEventListener("click", startGuessMode);
     els.playtestActions.appendChild(btnStart);
 
     els.guessResult.hidden = true;
   } else {
-    els.modeBadge.textContent = "猜题测试模式 · 根据线索还原词卡";
+    els.modeBadge.textContent = "Guess Mode · Reconstruct the board";
     els.modeBadge.classList.add("guessing");
     els.boardHint.textContent =
-      "从右侧手牌区点选或拖拽词卡到底盘，双击或右键已放词卡调整朝向，全部放好后核对答案！";
+      "Click or drag cards from the tray onto slots, double-click or right-click to rotate, then click Check Answer.";
     els.playtestDesc.textContent =
-      "线索已锁定。试着把词卡放回原位并旋转到正确方向，看看中文联想是否准确！";
+      "Clues are locked. Place the cards back in their original positions and orientations!";
     els.playtestActions.innerHTML = "";
 
     const btnCheck = document.createElement("button");
     btnCheck.type = "button";
     btnCheck.className = "btn btn-primary";
-    btnCheck.textContent = "核对答案";
+    btnCheck.textContent = "Check Answer";
     btnCheck.addEventListener("click", checkGuessAnswer);
 
     const btnReveal = document.createElement("button");
     btnReveal.type = "button";
     btnReveal.className = "btn btn-secondary";
-    btnReveal.textContent = "显示原解";
+    btnReveal.textContent = "Reveal Solution";
     btnReveal.addEventListener("click", revealSolution);
 
     const btnExit = document.createElement("button");
     btnExit.type = "button";
     btnExit.className = "btn btn-ghost";
-    btnExit.textContent = "返回出题";
+    btnExit.textContent = "Back to Edit";
     btnExit.addEventListener("click", exitGuessMode);
 
     els.playtestActions.append(btnCheck, btnReveal, btnExit);
@@ -1430,8 +1430,8 @@ function renderModeUI() {
       const isWin = state.checkFeedback.score === state.sides;
       els.guessResult.className = `guess-result${isWin ? " win" : ""}`;
       els.guessResult.textContent = isWin
-        ? `全部还原成功！${state.checkFeedback.score} / ${state.sides} 张词卡位置与朝向完全正确！`
-        : `当前正确：${state.checkFeedback.score} / ${state.sides} 张（绿框正确，红框位置或朝向有误）。`;
+        ? `Perfect! All ${state.checkFeedback.score} / ${state.sides} cards match in slot and rotation!`
+        : `Score: ${state.checkFeedback.score} / ${state.sides} correct (✓ exact match, ✗ wrong slot or rotation).`;
     } else {
       els.guessResult.hidden = true;
     }
@@ -1454,46 +1454,46 @@ function renderPartyModeUI() {
   els.playtestActions.innerHTML = "";
 
   if (p.phase === "write" || p.phase === "write-handoff") {
-    els.modeBadge.textContent = `多人出题 · ${playerName}（${p.currentIdx + 1}/${p.players.length}）`;
+    els.modeBadge.textContent = `Party Write · ${playerName} (${p.currentIdx + 1}/${p.players.length})`;
     els.modeBadge.classList.remove("guessing");
     els.boardHint.textContent =
-      "双击或右键词卡顺时针旋转，写好每条边的联想词后点击右侧「提交我的玉盘」。";
+      "Double-click or right-click cards to rotate. Write a clue for every outer edge, then submit your board.";
     els.playtestDesc.textContent =
-      `正在为 ${playerName} 秘密出题。写完后屏幕会自动遮挡并交给下一位玩家。`;
+      `${playerName} is secretly writing clues. Submitting hides the screen for the next player.`;
 
     const btnSubmit = document.createElement("button");
     btnSubmit.type = "button";
     btnSubmit.className = "btn btn-accent";
-    btnSubmit.textContent = `提交 ${playerName} 的玉盘`;
+    btnSubmit.textContent = `Submit ${playerName}'s Board`;
     btnSubmit.addEventListener("click", submitPartyWriteBoard);
 
     const btnQuit = document.createElement("button");
     btnQuit.type = "button";
     btnQuit.className = "btn btn-ghost";
-    btnQuit.textContent = "退出多人局";
+    btnQuit.textContent = "Exit Party";
     btnQuit.addEventListener("click", exitPartyMode);
 
     els.playtestActions.append(btnSubmit, btnQuit);
     els.guessResult.hidden = true;
   } else if (p.phase === "reveal" || p.phase === "reveal-handoff") {
     const board = p.boards[p.currentIdx];
-    els.modeBadge.textContent = `逐盘猜题 · ${playerName} 的玉盘（${p.currentIdx + 1}/${p.players.length}）`;
+    els.modeBadge.textContent = `Party Reveal · ${playerName}'s Board (${p.currentIdx + 1}/${p.players.length})`;
     els.modeBadge.classList.add("guessing");
     els.boardHint.textContent =
-      "大家一起讨论，点选或拖拽手牌到底盘，双击或右键旋转词卡，确定后锁定计分！";
+      "Discuss together, drag or click cards onto slots, double-click/right-click to rotate, then lock in!";
     els.playtestDesc.textContent =
-      `正在还原 ${playerName} 的玉盘线索。还原完成后点击「锁定并计分」。`;
+      `Reconstructing ${playerName}'s board. Click Lock & Score when the group agrees.`;
 
     const btnLock = document.createElement("button");
     btnLock.type = "button";
     btnLock.className = "btn btn-primary";
-    btnLock.textContent = "锁定并计分";
+    btnLock.textContent = "Lock & Score";
     btnLock.addEventListener("click", lockPartyGuess);
 
     const btnReveal = document.createElement("button");
     btnReveal.type = "button";
     btnReveal.className = "btn btn-secondary";
-    btnReveal.textContent = "显示原解";
+    btnReveal.textContent = "Reveal Solution";
     btnReveal.addEventListener("click", revealSolution);
 
     els.playtestActions.append(btnLock, btnReveal);
@@ -1503,7 +1503,7 @@ function renderPartyModeUI() {
       const btnNext = document.createElement("button");
       btnNext.type = "button";
       btnNext.className = "btn btn-accent";
-      btnNext.textContent = isLast ? "查看本局总分" : `下一盘（${p.players[p.currentIdx + 1]}）`;
+      btnNext.textContent = isLast ? "See Final Score" : `Next Board (${p.players[p.currentIdx + 1]})`;
       btnNext.addEventListener("click", advancePartyReveal);
       els.playtestActions.appendChild(btnNext);
     }
@@ -1511,7 +1511,7 @@ function renderPartyModeUI() {
     const btnQuit = document.createElement("button");
     btnQuit.type = "button";
     btnQuit.className = "btn btn-ghost";
-    btnQuit.textContent = "退出多人局";
+    btnQuit.textContent = "Exit Party";
     btnQuit.addEventListener("click", exitPartyMode);
     els.playtestActions.appendChild(btnQuit);
 
@@ -1520,28 +1520,28 @@ function renderPartyModeUI() {
       const isWin = state.checkFeedback.score === state.sides;
       els.guessResult.className = `guess-result${isWin ? " win" : ""}`;
       els.guessResult.textContent = isWin
-        ? `${playerName} 的玉盘全部还原！得 ${state.checkFeedback.score} / ${state.sides} 分！`
-        : `${playerName} 的玉盘得分：${state.checkFeedback.score} / ${state.sides}（✓ 正确，✗ 有误）。`;
+        ? `${playerName}'s board solved! +${state.checkFeedback.score} / ${state.sides} points!`
+        : `${playerName}'s board scored ${state.checkFeedback.score} / ${state.sides} (✓ correct, ✗ mismatch).`;
     } else {
       els.guessResult.hidden = true;
     }
   } else if (p.phase === "summary") {
     const totalScore = p.boards.reduce((acc, b) => acc + (b.score || 0), 0);
     const maxScore = p.boards.length * state.sides;
-    els.modeBadge.textContent = `多人局结束 · 团队总分 ${totalScore} / ${maxScore}`;
+    els.modeBadge.textContent = `Party Complete · Team Score ${totalScore} / ${maxScore}`;
     els.modeBadge.classList.remove("guessing");
-    els.playtestDesc.textContent = "所有玉盘已揭晓完毕，下面是本局每盘的还原得分：";
+    els.playtestDesc.textContent = "All boards revealed! Here is your cooperative score breakdown:";
 
     const btnReplay = document.createElement("button");
     btnReplay.type = "button";
     btnReplay.className = "btn btn-accent";
-    btnReplay.textContent = "再来一局";
+    btnReplay.textContent = "Play Again";
     btnReplay.addEventListener("click", () => startPartyRound(p.players));
 
     const btnQuit = document.createElement("button");
     btnQuit.type = "button";
     btnQuit.className = "btn btn-ghost";
-    btnQuit.textContent = "返回自由练习";
+    btnQuit.textContent = "Back to Free Play";
     btnQuit.addEventListener("click", exitPartyMode);
 
     els.playtestActions.append(btnReplay, btnQuit);
@@ -1550,7 +1550,7 @@ function renderPartyModeUI() {
     els.guessResult.className = `guess-result${totalScore === maxScore ? " win" : ""}`;
     els.guessResult.innerHTML = "";
     const title = document.createElement("div");
-    title.textContent = `团队合作总分：${totalScore} / ${maxScore}`;
+    title.textContent = `Team Total: ${totalScore} / ${maxScore}`;
     const list = document.createElement("ul");
     list.className = "party-score-list";
     p.boards.forEach((b) => {
@@ -1574,11 +1574,11 @@ function renderPartyNameInputs() {
     const id = `party-player-${i + 1}`;
     const label = document.createElement("label");
     label.setAttribute("for", id);
-    label.textContent = `玩家 ${i + 1}`;
+    label.textContent = `Player ${i + 1}`;
     const input = document.createElement("input");
     input.type = "text";
     input.id = id;
-    input.value = existing[i] || `玩家 ${i + 1}`;
+    input.value = existing[i] || `Player ${i + 1}`;
     input.maxLength = 16;
     wrap.append(label, input);
     els.partyNamesGrid.appendChild(wrap);
@@ -1586,7 +1586,7 @@ function renderPartyNameInputs() {
 }
 
 function startPartyRound(playerNames) {
-  const players = playerNames.map((n, i) => (n && n.trim()) || `玩家 ${i + 1}`);
+  const players = playerNames.map((n, i) => (n && n.trim()) || `Player ${i + 1}`);
   state.party = {
     players,
     phase: "write-handoff",
@@ -1598,7 +1598,7 @@ function startPartyRound(playerNames) {
   state.checkFeedback = null;
   state.selected = null;
   renderAll();
-  announce(`多人派对局开始，共 ${players.length} 位玩家，请将屏幕交给 ${players[0]}。`);
+  announce(`Party round started with ${players.length} players. Pass screen to ${players[0]}.`);
 }
 
 function handlePrivacyReady() {
@@ -1608,7 +1608,7 @@ function handlePrivacyReady() {
   if (p.phase === "write-handoff") {
     p.phase = "write";
     dealNewCards({ autoPlace: true });
-    announce(`轮到 ${p.players[p.currentIdx]} 秘密出题。`);
+    announce(`${p.players[p.currentIdx]} is writing clues.`);
   } else if (p.phase === "reveal-handoff") {
     loadPartyRevealBoard(p.currentIdx);
   } else if (p.phase === "summary") {
@@ -1623,7 +1623,7 @@ function submitPartyWriteBoard() {
   if (!state.slots.every(Boolean)) {
     els.guessResult.hidden = false;
     els.guessResult.className = "guess-result";
-    els.guessResult.textContent = "请先放满所有卡槽，再提交你的玉盘。";
+    els.guessResult.textContent = "Place a card in every slot before submitting your board.";
     return;
   }
 
@@ -1631,7 +1631,7 @@ function submitPartyWriteBoard() {
   if (missingClues > 0) {
     els.guessResult.hidden = false;
     els.guessResult.className = "guess-result";
-    els.guessResult.textContent = `还有 ${missingClues} 条边未填写联想词（可点击输入框旁的 ? 获取灵感）。`;
+    els.guessResult.textContent = `${missingClues} edge${missingClues === 1 ? " is" : "s are"} missing a clue (click ? for ideas).`;
     return;
   }
 
@@ -1648,13 +1648,13 @@ function submitPartyWriteBoard() {
     p.phase = "write-handoff";
     state.selected = null;
     renderAll();
-    announce(`已提交，请将屏幕交给 ${p.players[p.currentIdx]}。`);
+    announce(`Board submitted. Pass screen to ${p.players[p.currentIdx]}.`);
   } else {
     p.currentIdx = 0;
     p.phase = "reveal-handoff";
     state.selected = null;
     renderAll();
-    announce(`所有玩家已完成出题，准备逐盘揭晓！`);
+    announce("All players submitted! Ready to reveal boards one by one.");
   }
 }
 
@@ -1681,7 +1681,7 @@ function loadPartyRevealBoard(boardIndex) {
     const fallback = shuffle(pool);
     const decoy = {
       id: `decoy-${nextCardNum++}`,
-      label: "干扰牌?",
+      label: "Decoy?",
       words: [...fresh, ...fallback].slice(0, CARD_SIDES),
       isDecoy: true,
     };
@@ -1692,7 +1692,7 @@ function loadPartyRevealBoard(boardIndex) {
   const shuffledIds = shuffle(cardIds);
   shuffledIds.forEach((id, idx) => {
     const c = getCardById(id);
-    if (c) c.guessLabel = `词卡 ${String.fromCharCode(65 + idx)}`;
+    if (c) c.guessLabel = `Card ${String.fromCharCode(65 + idx)}`;
   });
 
   state.slots = Array(state.sides).fill(null);
@@ -1700,7 +1700,7 @@ function loadPartyRevealBoard(boardIndex) {
   state.selected = null;
   state.checkFeedback = null;
   renderAll();
-  announce(`已揭晓 ${board.playerName} 的玉盘，开始讨论并还原词卡！`);
+  announce(`Revealed ${board.playerName}'s board. Discuss and reconstruct!`);
 }
 
 function lockPartyGuess() {
@@ -1723,19 +1723,19 @@ function advancePartyReveal() {
     state.selected = null;
     state.checkFeedback = null;
     renderAll();
-    announce(`准备揭晓下一盘：${p.players[p.currentIdx]} 的玉盘。`);
+    announce(`Up next: ${p.players[p.currentIdx]}'s board.`);
   } else {
     p.phase = "summary";
     state.selected = null;
     renderAll();
-    announce("全部玉盘已揭晓，显示团队总分。");
+    announce("All boards revealed. Showing final team score.");
   }
 }
 
 function exitPartyMode() {
   state.party = null;
   dealNewCards({ autoPlace: true });
-  announce("已返回自由练习模式。");
+  announce("Returned to Free Play mode.");
 }
 
 // Hint / Explainer Dialog
@@ -1776,7 +1776,7 @@ function renderHintDialogBody() {
     }
     const en = document.createElement("div");
     en.className = "hint-word-en";
-    en.textContent = w.en || "自定义词";
+    en.textContent = w.en || "Custom word";
     card.appendChild(en);
     return card;
   };
@@ -1795,7 +1795,7 @@ function renderHintDialogBody() {
 
     const kicker = document.createElement("div");
     kicker.className = "hint-example-kicker";
-    kicker.textContent = "参考联想词 · Example Connecting Clue";
+    kicker.textContent = "Example Connecting Clue · 参考联想词";
 
     const mainRow = document.createElement("div");
     mainRow.className = "hint-example-main";
@@ -1810,15 +1810,15 @@ function renderHintDialogBody() {
 
     mainRow.append(zhEl, metaEl);
 
-    const whyZh = document.createElement("p");
-    whyZh.className = "hint-why-zh";
-    whyZh.textContent = current.whyZh;
-
     const whyEn = document.createElement("p");
-    whyEn.className = "hint-why-en";
+    whyEn.className = "hint-why-zh";
     whyEn.textContent = current.whyEn;
 
-    box.append(kicker, mainRow, whyZh, whyEn);
+    const whyZh = document.createElement("p");
+    whyZh.className = "hint-why-en";
+    whyZh.textContent = current.whyZh;
+
+    box.append(kicker, mainRow, whyEn, whyZh);
     body.appendChild(box);
 
     const actions = document.createElement("div");
@@ -1827,12 +1827,12 @@ function renderHintDialogBody() {
     const btnUse = document.createElement("button");
     btnUse.type = "button";
     btnUse.className = "btn btn-primary";
-    btnUse.textContent = `填入「${current.zh}」`;
+    btnUse.textContent = `Use "${current.zh}"`;
     btnUse.addEventListener("click", () => {
       state.clues[edgeIndex] = current.zh;
       els.hintDialog.close();
       renderAll();
-      announce(`已填入参考联想词「${current.zh}」。`);
+      announce(`Filled clue "${current.zh}".`);
     });
     actions.appendChild(btnUse);
 
@@ -1840,7 +1840,7 @@ function renderHintDialogBody() {
       const btnNext = document.createElement("button");
       btnNext.type = "button";
       btnNext.className = "btn btn-secondary";
-      btnNext.textContent = "换一个思路";
+      btnNext.textContent = "Another Idea";
       btnNext.addEventListener("click", () => {
         activeHintState.idx = (activeHintState.idx + 1) % suggestions.length;
         renderHintDialogBody();
@@ -1927,7 +1927,7 @@ function setupEvents() {
         .filter(Boolean);
       const unique = [...new Set(tokens)];
       if (unique.length < CARD_SIDES) {
-        announce(`请至少输入 ${CARD_SIDES} 个词。`);
+        announce(`Please enter at least ${CARD_SIDES} words.`);
         return;
       }
       state.customPool = unique.map((zh) => ({ zh, py: "", en: "" }));
