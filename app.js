@@ -74,6 +74,7 @@ const state = {
 };
 
 let nextCardNum = 1;
+let lastTapSlot = { index: -1, time: 0 };
 
 // DOM references
 const els = {
@@ -371,9 +372,10 @@ function handleSlotClick(slotIndex) {
     return;
   }
 
-  // Clicking the already-selected slot rotates it clockwise!
+  // Clicking the already-selected slot deselects it (double-tap or right-click rotates)
   if (state.selected.source === "slot" && state.selected.index === slotIndex) {
-    rotateSlot(slotIndex, 1);
+    state.selected = null;
+    renderAll();
     return;
   }
 
@@ -845,10 +847,32 @@ function renderSlotsAndCards(geom) {
       filter: "url(#card-shadow)",
       role: "button",
       tabindex: "0",
-      "aria-label": `第 ${slotGeom.index + 1} 号卡槽的词卡，点击选中或顺时针旋转`,
+      "aria-label": `第 ${slotGeom.index + 1} 号卡槽的词卡，单击选中，双击或右键顺时针旋转`,
     });
 
     cardG.addEventListener("click", () => handleSlotClick(slotGeom.index));
+    cardG.addEventListener("dblclick", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      state.selected = { source: "slot", index: slotGeom.index };
+      rotateSlot(slotGeom.index, 1);
+    });
+    cardG.addEventListener("touchend", (e) => {
+      const now = Date.now();
+      if (lastTapSlot.index === slotGeom.index && now - lastTapSlot.time < 320) {
+        e.preventDefault();
+        lastTapSlot = { index: -1, time: 0 };
+        state.selected = { source: "slot", index: slotGeom.index };
+        rotateSlot(slotGeom.index, 1);
+      } else {
+        lastTapSlot = { index: slotGeom.index, time: now };
+      }
+    });
+    cardG.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      state.selected = { source: "slot", index: slotGeom.index };
+      rotateSlot(slotGeom.index, 1);
+    });
     cardG.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -1219,7 +1243,7 @@ function renderModeUI() {
     els.modeBadge.textContent = `出题模式 · ${BOARD_CONFIGS[state.sides].name}（${state.sides}边）`;
     els.modeBadge.classList.remove("guessing");
     els.boardHint.textContent =
-      "点击底盘上的词卡可选中，再次点击顺时针旋转（或按键盘 R）；选中后点击另一卡槽可互换位置。";
+      "双击或右键词卡可顺时针旋转（选中后也可按 R）；单击两张词卡可互换位置，或拖拽摆放。";
     els.playtestDesc.textContent =
       "放满词卡并写好每条边的联想词后，可以打乱词卡自己试猜，或交给朋友还原！";
     els.playtestActions.innerHTML = "";
@@ -1236,7 +1260,7 @@ function renderModeUI() {
     els.modeBadge.textContent = "猜题测试模式 · 根据线索还原词卡";
     els.modeBadge.classList.add("guessing");
     els.boardHint.textContent =
-      "从右侧手牌区点选或拖拽词卡到底盘，点击已放词卡调整旋转朝向，全部放好后核对答案！";
+      "从右侧手牌区点选或拖拽词卡到底盘，双击或右键已放词卡调整朝向，全部放好后核对答案！";
     els.playtestDesc.textContent =
       "线索已锁定。试着把词卡放回原位并旋转到正确方向，看看中文联想是否准确！";
     els.playtestActions.innerHTML = "";
