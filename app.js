@@ -1,5 +1,5 @@
 import { WORD_POOL } from "./words.js";
-import { getClueSuggestions } from "./hints.js";
+import { getClueSuggestions, lookupClueMeta } from "./hints.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CARD_SIDES = 4; // Universal 4-word square cards across all placemat shapes
@@ -953,8 +953,10 @@ function renderSlotsAndCards(geom) {
 
       const showSub =
         (state.showPinyin && word.py) || (state.showEnglish && word.en);
+      const bothSubs = state.showPinyin && word.py && state.showEnglish && word.en;
       const boxH = showSub ? cfg.wordBoxH + 10 : cfg.wordBoxH - 4;
-      const boxW = word.zh.length >= 4 ? cfg.wordBoxW + 14 : cfg.wordBoxW;
+      const baseW = word.zh.length >= 4 ? cfg.wordBoxW + 14 : cfg.wordBoxW;
+      const boxW = bothSubs ? baseW + 24 : baseW;
 
       wordG.appendChild(
         createSvgEl("rect", {
@@ -984,7 +986,7 @@ function renderSlotsAndCards(geom) {
           x: le.wordX,
           y: le.wordY + 12,
           class: "card-word-sub",
-          "font-size": cfg.subSize,
+          "font-size": bothSubs ? Math.max(8.5, cfg.subSize - 1.5) : cfg.subSize,
         });
         subText.textContent = subParts.join(" · ");
         wordG.appendChild(subText);
@@ -1114,8 +1116,13 @@ function renderClues(geom) {
     });
     input.addEventListener("input", (e) => {
       state.clues[edge.index] = e.target.value;
+      updateClueGloss(glossEl, e.target.value);
       renderEdgeSummary(geom);
     });
+
+    const glossEl = document.createElement("div");
+    glossEl.className = "clue-gloss";
+    updateClueGloss(glossEl, state.clues[edge.index] || "");
 
     box.addEventListener("mouseenter", () => {
       if (state.highlightedEdge !== edge.index) {
@@ -1153,7 +1160,7 @@ function renderClues(geom) {
       inputRow.appendChild(helpBtn);
     }
 
-    box.append(label, inputRow);
+    box.append(label, inputRow, glossEl);
     els.clueOverlay.appendChild(box);
   });
 
@@ -1163,6 +1170,21 @@ function renderClues(geom) {
       toRestore.focus({ preventScroll: true });
     }
   }
+}
+
+function formatClueGloss(clueText) {
+  const meta = lookupClueMeta(clueText);
+  if (!meta) return "";
+  const parts = [];
+  if (state.showPinyin && meta.py) parts.push(meta.py);
+  if (state.showEnglish && meta.en) parts.push(meta.en);
+  return parts.join(" · ");
+}
+
+function updateClueGloss(el, clueText) {
+  const text = formatClueGloss(clueText);
+  el.textContent = text;
+  el.hidden = !text;
 }
 
 function updateHighlightOnly() {
@@ -1271,11 +1293,23 @@ function renderEdgeSummary(geom) {
     const bText = wordB ? wordB.zh : "空";
     wordsEl.innerHTML = `<span>${aText}</span><span class="sep">+</span><span>${bText}</span>`;
 
+    const clueWrap = document.createElement("span");
+    clueWrap.className = "edge-summary-clue-wrap";
+
     const clueEl = document.createElement("span");
     clueEl.className = `edge-summary-clue${clue ? "" : " empty"}`;
     clueEl.textContent = clue || "待填写";
+    clueWrap.appendChild(clueEl);
 
-    btn.append(wordsEl, clueEl);
+    const gloss = formatClueGloss(clue);
+    if (gloss) {
+      const glossEl = document.createElement("span");
+      glossEl.className = "edge-summary-gloss";
+      glossEl.textContent = gloss;
+      clueWrap.appendChild(glossEl);
+    }
+
+    btn.append(wordsEl, clueWrap);
     li.appendChild(btn);
     els.edgeSummaryList.appendChild(li);
   });

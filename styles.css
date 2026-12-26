@@ -622,6 +622,17 @@ body {
   cursor: not-allowed;
 }
 
+.clue-gloss {
+  margin-top: 3px;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .clue-input::placeholder {
   font-family: var(--font-sans);
   font-weight: 400;
@@ -876,11 +887,23 @@ body {
   margin: 0 4px;
 }
 
+.edge-summary-clue-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
 .edge-summary-clue {
   font-family: var(--font-serif);
   font-size: 0.9rem;
   font-weight: 700;
   color: var(--cinnabar-dark);
+}
+
+.edge-summary-gloss {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
 }
 
 .edge-summary-clue.empty {

@@ -1,3 +1,5 @@
+import { WORD_POOL } from "./words.js";
+
 // Genuine Chinese connecting-clue generator & bilingual explainer for So Clover++.
 // Uses shared semantic tags and curated cross-theme bridges, always avoiding characters
 // that already appear in either target word.
@@ -329,4 +331,27 @@ export function getClueSuggestions(wordA, wordB) {
   }
 
   return results;
+}
+
+// Lookup Pinyin & English gloss for any known clue word (from suggestions or word pool)
+const CLUE_META_INDEX = (() => {
+  const map = new Map();
+  for (const list of Object.values(TAG_CLUES)) {
+    for (const item of list) map.set(item.zh, { py: item.py, en: item.en });
+  }
+  for (const item of PAIR_BRIDGES) {
+    map.set(item.zh, { py: item.py, en: item.en });
+  }
+  for (const item of GENERAL_FALLBACKS) {
+    map.set(item.zh, { py: item.py, en: item.en });
+  }
+  for (const item of WORD_POOL) {
+    if (!map.has(item.zh)) map.set(item.zh, { py: item.py, en: item.en });
+  }
+  return map;
+})();
+
+export function lookupClueMeta(zh) {
+  if (!zh) return null;
+  return CLUE_META_INDEX.get(zh.trim()) || null;
 }
