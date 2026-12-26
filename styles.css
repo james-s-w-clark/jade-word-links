@@ -4,8 +4,8 @@
   --surface: #fffdf8;
   --surface-muted: #f3ece0;
   --ink: #211c17;
-  --ink-soft: #5c5347;
-  --ink-faint: #8f8475;
+  --ink-soft: #524a3f;
+  --ink-faint: #665d51;
   --jade: #1e4e44;
   --jade-light: #2b6b5d;
   --jade-dark: #14362f;
@@ -13,8 +13,10 @@
   --cinnabar-dark: #93261e;
   --cinnabar-soft: #f9e6e4;
   --gold: #b88a3b;
+  --gold-dark: #7d5918;
   --gold-soft: #f5ebd4;
   --border: #ddd2be;
+  --border-input: #8c806e;
   --focus-ring: #b5342a;
 
   --font-serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
@@ -192,8 +194,8 @@ body {
 }
 
 .shape-meta {
-  font-size: 0.7rem;
-  opacity: 0.84;
+  font-size: 0.72rem;
+  opacity: 0.94;
 }
 
 .toggle-group {
@@ -385,7 +387,7 @@ body {
 }
 
 .slot-label {
-  fill: rgba(255, 248, 232, 0.72);
+  fill: #f5ebd4;
   font-size: 20px;
   font-family: var(--font-serif);
   pointer-events: none;
@@ -395,6 +397,12 @@ body {
 
 .card-group {
   cursor: pointer;
+}
+
+.card-group:focus-visible .card-body,
+.slot-polygon:focus-visible {
+  stroke: var(--focus-ring);
+  stroke-width: 5;
 }
 
 .card-body {
@@ -468,7 +476,7 @@ body {
 }
 
 .card-word-group.is-inner .card-word-zh {
-  fill: #8d8375;
+  fill: #5c5348;
   font-weight: 500;
 }
 
@@ -485,7 +493,24 @@ body {
 }
 
 .card-word-group.is-inner .card-word-sub {
-  fill: #a89f92;
+  fill: #665d51;
+}
+
+.card-status-badge {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.card-status-badge.correct {
+  fill: #e6f5ec;
+}
+
+.card-status-badge.incorrect {
+  fill: #fff3f2;
 }
 
 .edge-bracket {
@@ -557,7 +582,7 @@ body {
 .clue-input {
   flex: 1;
   min-width: 0;
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border-input);
   border-radius: 7px;
   padding: 5px 6px;
   font-family: var(--font-serif);
@@ -573,9 +598,9 @@ body {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 1px solid rgba(184, 138, 59, 0.6);
+  border: 1.5px solid var(--gold-dark);
   background: var(--gold-soft);
-  color: #6b4b12;
+  color: #5c400e;
   font-family: var(--font-sans);
   font-size: 0.82rem;
   font-weight: 700;
@@ -587,8 +612,8 @@ body {
 }
 
 .clue-help-btn:hover {
-  background: var(--gold);
-  border-color: var(--gold);
+  background: var(--jade);
+  border-color: var(--jade);
   color: #fffdf8;
 }
 
@@ -627,13 +652,13 @@ body {
 }
 
 .mini-btn {
-  width: 21px;
-  height: 21px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: 0;
   background: transparent;
   color: #fff8ea;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   line-height: 1;
   display: grid;
   place-items: center;
@@ -815,21 +840,28 @@ body {
 }
 
 .edge-summary-item {
+  margin: 0;
+}
+
+.edge-summary-btn {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 9px 11px;
   border-radius: var(--radius-sm);
   background: var(--surface-muted);
   border: 1px solid transparent;
   cursor: pointer;
+  font-family: inherit;
+  text-align: left;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.edge-summary-item:hover,
-.edge-summary-item.is-highlighted {
-  border-color: var(--gold);
+.edge-summary-btn:hover,
+.edge-summary-btn.is-highlighted {
+  border-color: var(--gold-dark);
   background: var(--gold-soft);
 }
 
@@ -925,7 +957,7 @@ body {
 
 .custom-pool-section textarea {
   width: 100%;
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border-input);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   font-family: inherit;
@@ -1075,6 +1107,25 @@ body {
   .clue-input {
     font-size: 0.84rem;
     padding: 4px;
+  }
+}
+
+@media (forced-colors: active) {
+  .card-body,
+  .slot-polygon,
+  .clue-box,
+  .clue-input,
+  .clue-help-btn,
+  .tray-card-item,
+  .edge-summary-btn {
+    forced-color-adjust: auto;
+    border: 1px solid CanvasText;
+  }
+
+  .card-group.selected .card-body,
+  .card-group:focus-visible .card-body {
+    stroke: Highlight;
+    stroke-width: 4;
   }
 }
 

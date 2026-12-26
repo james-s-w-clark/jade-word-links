@@ -25,3 +25,4 @@ Then open [http://localhost:8765](http://localhost:8765).
 
 - [ADR 0001: Chinese So Clover Prototype](docs/adr/0001-chinese-so-clover-prototype.md)
 - [ADR 0002: Wavelength-Inspired Round Flow & Tactile Card Controls](docs/adr/0002-wavelength-flow-and-controls.md)
+- [ADR 0003: WCAG 2.2 AA Accessibility Standards](docs/adr/0003-wcag-accessibility-standards.md)

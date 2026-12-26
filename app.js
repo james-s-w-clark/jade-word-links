@@ -839,10 +839,11 @@ function renderSlotsAndCards(geom) {
       state.selected.index === slotGeom.index;
 
     let feedbackClass = "";
+    let feedbackLabel = "";
     if (state.checkFeedback) {
-      feedbackClass = state.checkFeedback.matches[slotGeom.index]
-        ? " correct"
-        : " incorrect";
+      const isMatch = state.checkFeedback.matches[slotGeom.index];
+      feedbackClass = isMatch ? " correct" : " incorrect";
+      feedbackLabel = isMatch ? "，核对结果：正确" : "，核对结果：位置或朝向有误";
     }
 
     const cardG = createSvgEl("g", {
@@ -850,7 +851,7 @@ function renderSlotsAndCards(geom) {
       filter: "url(#card-shadow)",
       role: "button",
       tabindex: "0",
-      "aria-label": `第 ${slotGeom.index + 1} 号卡槽的词卡，单击选中，双击或右键顺时针旋转`,
+      "aria-label": `第 ${slotGeom.index + 1} 号卡槽的词卡，单击选中，双击或右键顺时针旋转${feedbackLabel}`,
     });
 
     cardG.addEventListener("click", () => handleSlotClick(slotGeom.index));
@@ -914,7 +915,7 @@ function renderSlotsAndCards(geom) {
       })
     );
 
-    // Center punched hole
+    // Center punched hole (with non-color ✓ / ✗ indicator in Guess Mode feedback)
     cardG.appendChild(
       createSvgEl("circle", {
         cx: slotGeom.x,
@@ -923,6 +924,17 @@ function renderSlotsAndCards(geom) {
         class: "card-hole",
       })
     );
+    if (state.checkFeedback && !isSelected) {
+      const isMatch = state.checkFeedback.matches[slotGeom.index];
+      const badge = createSvgEl("text", {
+        x: slotGeom.x,
+        y: slotGeom.y + 1,
+        class: `card-status-badge ${isMatch ? "correct" : "incorrect"}`,
+        "aria-hidden": "true",
+      });
+      badge.textContent = isMatch ? "✓" : "✗";
+      cardG.appendChild(badge);
+    }
 
     // Render each word on its local edge
     slotGeom.localEdges.forEach((le) => {
@@ -1233,32 +1245,37 @@ function renderEdgeSummary(geom) {
     const clue = (state.clues[edge.index] || "").trim();
 
     const li = document.createElement("li");
-    li.className = `edge-summary-item${state.highlightedEdge === edge.index ? " is-highlighted" : ""}`;
+    li.className = "edge-summary-item";
 
-    li.addEventListener("mouseenter", () => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `edge-summary-btn${state.highlightedEdge === edge.index ? " is-highlighted" : ""}`;
+
+    btn.addEventListener("mouseenter", () => {
       state.highlightedEdge = edge.index;
       updateHighlightOnly();
     });
-    li.addEventListener("mouseleave", () => {
+    btn.addEventListener("mouseleave", () => {
       state.highlightedEdge = null;
       updateHighlightOnly();
     });
-    li.addEventListener("click", () => {
+    btn.addEventListener("click", () => {
       const input = document.getElementById(`clue-input-${edge.index}`);
       if (input) input.focus();
     });
 
-    const wordsEl = document.createElement("div");
+    const wordsEl = document.createElement("span");
     wordsEl.className = "edge-summary-words";
     const aText = wordA ? wordA.zh : "空";
     const bText = wordB ? wordB.zh : "空";
     wordsEl.innerHTML = `<span>${aText}</span><span class="sep">+</span><span>${bText}</span>`;
 
-    const clueEl = document.createElement("div");
+    const clueEl = document.createElement("span");
     clueEl.className = `edge-summary-clue${clue ? "" : " empty"}`;
     clueEl.textContent = clue || "待填写";
 
-    li.append(wordsEl, clueEl);
+    btn.append(wordsEl, clueEl);
+    li.appendChild(btn);
     els.edgeSummaryList.appendChild(li);
   });
 }
