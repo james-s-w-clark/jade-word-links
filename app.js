@@ -2,23 +2,24 @@ import { WORD_POOL } from "./words.js";
 import { getClueSuggestions } from "./hints.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const CARD_SIDES = 4; // Universal 4-word square cards across all placemat shapes
 
 const BOARD_CONFIGS = {
   3: {
     sides: 3,
     name: "三才玉印",
     cx: 500,
-    cy: 575,
+    cy: 535,
     startAngleDeg: -90,
-    cardRadius: 158,
-    ringRadius: 176,
-    clueOffset: 94,
-    holeRadius: 11,
-    wordRadiusFactor: 0.54,
-    wordBoxW: 72,
-    wordBoxH: 34,
-    zhSize: 19,
-    subSize: 9.5,
+    cardRadius: 126,
+    ringRadius: 152,
+    clueOffset: 122,
+    holeRadius: 13,
+    wordRadiusFactor: 0.64,
+    wordBoxW: 82,
+    wordBoxH: 38,
+    zhSize: 20,
+    subSize: 10,
     sideNames: ["右斜边", "底边", "左斜边"],
   },
   4: {
@@ -44,15 +45,15 @@ const BOARD_CONFIGS = {
     cx: 500,
     cy: 512,
     startAngleDeg: -90,
-    cardRadius: 110,
-    ringRadius: 172,
-    clueOffset: 96,
-    holeRadius: 11,
-    wordRadiusFactor: 0.60,
-    wordBoxW: 64,
-    wordBoxH: 32,
-    zhSize: 16.5,
-    subSize: 9,
+    cardRadius: 106,
+    ringRadius: 166,
+    clueOffset: 126,
+    holeRadius: 12,
+    wordRadiusFactor: 0.64,
+    wordBoxW: 72,
+    wordBoxH: 34,
+    zhSize: 17.5,
+    subSize: 9.5,
     sideNames: ["右上瓣", "右下瓣", "底瓣", "左下瓣", "左上瓣"],
   },
 };
@@ -132,7 +133,7 @@ function announce(msg) {
 }
 
 function getActiveWordPool() {
-  return state.customPool && state.customPool.length >= state.sides
+  return state.customPool && state.customPool.length >= CARD_SIDES
     ? state.customPool
     : WORD_POOL;
 }
@@ -141,35 +142,36 @@ function getCardById(cardId) {
   return state.cards.find((c) => c.id === cardId) || null;
 }
 
-// Geometry helpers
+// Geometry helpers: N-sided placemat with N universal 4-word square cards
 function getGeometry(sides) {
   const cfg = BOARD_CONFIGS[sides];
-  const step = 360 / sides;
+  const boardStep = 360 / sides;
+  const cardStep = 360 / CARD_SIDES; // 90 deg for square cards
   const slots = [];
   const edges = [];
 
   for (let k = 0; k < sides; k++) {
-    const cornerAngleDeg = cfg.startAngleDeg + k * step;
+    const cornerAngleDeg = cfg.startAngleDeg + k * boardStep;
     const cornerRad = degToRad(cornerAngleDeg);
     const x = cfg.cx + cfg.ringRadius * Math.cos(cornerRad);
     const y = cfg.cy + cfg.ringRadius * Math.sin(cornerRad);
 
-    // Polygon vertices for a small regular N-gon centered at (x, y)
+    // Square card vertices: vertex 0 points outward along cornerAngleDeg
     const vertices = [];
-    for (let v = 0; v < sides; v++) {
-      const a = degToRad(cornerAngleDeg + v * step);
+    for (let v = 0; v < CARD_SIDES; v++) {
+      const a = degToRad(cornerAngleDeg + v * cardStep);
       vertices.push({
         x: x + cfg.cardRadius * Math.cos(a),
         y: y + cfg.cardRadius * Math.sin(a),
       });
     }
 
-    // Local edge midpoints & outward normals (j = 0..sides-1)
-    // Edge j connects vertex j and vertex (j + 1) % sides.
-    const apothem = cfg.cardRadius * Math.cos(Math.PI / sides);
+    // Local edge midpoints & outward normals (j = 0..3)
+    // Edge 0 faces outer side k; Edge 3 faces outer side (k - 1 + sides) % sides.
+    const apothem = cfg.cardRadius * Math.cos(Math.PI / CARD_SIDES);
     const localEdges = [];
-    for (let j = 0; j < sides; j++) {
-      const normalDeg = cornerAngleDeg + step / 2 + j * step;
+    for (let j = 0; j < CARD_SIDES; j++) {
+      const normalDeg = cornerAngleDeg + cardStep / 2 + j * cardStep;
       const normalRad = degToRad(normalDeg);
       const wordDist = apothem * cfg.wordRadiusFactor;
       localEdges.push({
@@ -179,8 +181,8 @@ function getGeometry(sides) {
         wordY: y + wordDist * Math.sin(normalRad),
         midX: x + apothem * Math.cos(normalRad),
         midY: y + apothem * Math.sin(normalRad),
-        isOuter: j === 0 || j === sides - 1,
-        outerSideIndex: j === 0 ? k : j === sides - 1 ? (k - 1 + sides) % sides : null,
+        isOuter: j === 0 || j === CARD_SIDES - 1,
+        outerSideIndex: j === 0 ? k : j === CARD_SIDES - 1 ? (k - 1 + sides) % sides : null,
       });
     }
 
@@ -194,13 +196,13 @@ function getGeometry(sides) {
     });
   }
 
-  // Outer edges (k connects slot k's local edge 0 and slot (k+1)%sides's local edge sides-1)
+  // Outer edges (k connects slot k's local edge 0 and slot (k+1)%sides's local edge 3)
   const bigRadius = cfg.ringRadius + cfg.cardRadius;
   const bigApothem = bigRadius * Math.cos(Math.PI / sides);
 
   for (let k = 0; k < sides; k++) {
     const nextK = (k + 1) % sides;
-    const normalDeg = cfg.startAngleDeg + step / 2 + k * step;
+    const normalDeg = cfg.startAngleDeg + boardStep / 2 + k * boardStep;
     const normalRad = degToRad(normalDeg);
     const midX = cfg.cx + bigApothem * Math.cos(normalRad);
     const midY = cfg.cy + bigApothem * Math.sin(normalRad);
@@ -209,7 +211,7 @@ function getGeometry(sides) {
 
     // Bracket anchor points near the two outer word midpoints
     const pA = slots[k].localEdges[0];
-    const pB = slots[nextK].localEdges[sides - 1];
+    const pB = slots[nextK].localEdges[CARD_SIDES - 1];
 
     edges.push({
       index: k,
@@ -222,7 +224,7 @@ function getGeometry(sides) {
       slotA: k,
       edgeA: 0,
       slotB: nextK,
-      edgeB: sides - 1,
+      edgeB: CARD_SIDES - 1,
       anchorA: { x: pA.midX, y: pA.midY },
       anchorB: { x: pB.midX, y: pB.midY },
     });
@@ -231,19 +233,19 @@ function getGeometry(sides) {
   return { cfg, slots, edges, bigRadius, bigApothem };
 }
 
-function getWordOnEdge(slotData, localEdgeIndex, sides) {
+function getWordOnEdge(slotData, localEdgeIndex) {
   if (!slotData) return null;
   const card = getCardById(slotData.cardId);
   if (!card) return null;
-  const wordIndex = (localEdgeIndex - slotData.rotation + sides * 4) % sides;
+  const wordIndex = (localEdgeIndex - slotData.rotation + CARD_SIDES * 4) % CARD_SIDES;
   return card.words[wordIndex];
 }
 
 function getOuterEdgePair(edgeIndex) {
   const geom = getGeometry(state.sides);
   const edge = geom.edges[edgeIndex];
-  const wordA = getWordOnEdge(state.slots[edge.slotA], edge.edgeA, state.sides);
-  const wordB = getWordOnEdge(state.slots[edge.slotB], edge.edgeB, state.sides);
+  const wordA = getWordOnEdge(state.slots[edge.slotA], edge.edgeA);
+  const wordB = getWordOnEdge(state.slots[edge.slotB], edge.edgeB);
   return { wordA, wordB };
 }
 
@@ -251,7 +253,7 @@ function getOuterEdgePair(edgeIndex) {
 function dealNewCards({ autoPlace = true } = {}) {
   const sides = state.sides;
   const pool = shuffle(getActiveWordPool());
-  const needed = sides * sides;
+  const needed = sides * CARD_SIDES;
 
   // Repeat pool if custom pool is smaller than needed
   const wordsStream = [];
@@ -265,7 +267,7 @@ function dealNewCards({ autoPlace = true } = {}) {
     state.cards.push({
       id: `card-${nextCardNum++}`,
       label: `卡 ${i + 1}`,
-      words: wordsStream.slice(i * sides, (i + 1) * sides),
+      words: wordsStream.slice(i * CARD_SIDES, (i + 1) * CARD_SIDES),
     });
   }
 
@@ -279,7 +281,7 @@ function dealNewCards({ autoPlace = true } = {}) {
   if (autoPlace) {
     state.slots = state.cards.map((c) => ({
       cardId: c.id,
-      rotation: Math.floor(Math.random() * sides),
+      rotation: Math.floor(Math.random() * CARD_SIDES),
     }));
     state.tray = [];
   } else {
@@ -292,14 +294,13 @@ function dealNewCards({ autoPlace = true } = {}) {
 }
 
 function drawExtraCard() {
-  const sides = state.sides;
   const usedWords = new Set(
     state.cards.flatMap((c) => c.words.map((w) => w.zh))
   );
   const pool = getActiveWordPool();
   const fresh = shuffle(pool.filter((w) => !usedWords.has(w.zh)));
   const fallback = shuffle(pool);
-  const words = [...fresh, ...fallback].slice(0, sides);
+  const words = [...fresh, ...fallback].slice(0, CARD_SIDES);
 
   const card = {
     id: `card-${nextCardNum++}`,
@@ -323,7 +324,7 @@ function autoPlaceCards() {
       const cardId = shuffledTray.shift();
       state.slots[i] = {
         cardId,
-        rotation: Math.floor(Math.random() * sides),
+        rotation: Math.floor(Math.random() * CARD_SIDES),
       };
     }
   }
@@ -347,7 +348,7 @@ function clearBoard() {
 function rotateSlot(slotIndex, delta) {
   const slot = state.slots[slotIndex];
   if (!slot) return;
-  slot.rotation = (slot.rotation + delta + state.sides) % state.sides;
+  slot.rotation = (slot.rotation + delta + CARD_SIDES) % CARD_SIDES;
   state.checkFeedback = null;
   renderAll();
   announce(`已旋转第 ${slotIndex + 1} 号卡槽的词卡。`);
@@ -463,7 +464,7 @@ function startGuessMode() {
     const decoy = {
       id: `decoy-${nextCardNum++}`,
       label: "干扰牌?",
-      words: [...fresh, ...fallback].slice(0, state.sides),
+      words: [...fresh, ...fallback].slice(0, CARD_SIDES),
       isDecoy: true,
     };
     state.cards.push(decoy);
@@ -609,7 +610,7 @@ function renderPlacemat(geom) {
     );
   } else if (cfg.sides === 3) {
     // 三才玉印 (Rounded Triangular Jade Seal)
-    const R = bigRadius + 56;
+    const R = bigRadius + 78;
     const pts = [];
     for (let k = 0; k < 3; k++) {
       const a = degToRad(cfg.startAngleDeg + k * 120);
@@ -938,7 +939,7 @@ function renderSlotsAndCards(geom) {
 
     // Render each word on its local edge
     slotGeom.localEdges.forEach((le) => {
-      const word = getWordOnEdge(slotData, le.j, cfg.sides);
+      const word = getWordOnEdge(slotData, le.j);
       if (!word) return;
 
       const isHighlighted =
@@ -1521,8 +1522,8 @@ function setupEvents() {
         .map((t) => t.trim())
         .filter(Boolean);
       const unique = [...new Set(tokens)];
-      if (unique.length < state.sides) {
-        announce(`请至少输入 ${state.sides} 个词。`);
+      if (unique.length < CARD_SIDES) {
+        announce(`请至少输入 ${CARD_SIDES} 个词。`);
         return;
       }
       state.customPool = unique.map((zh) => ({ zh, py: "", en: "" }));
