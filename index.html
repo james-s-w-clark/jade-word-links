@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>玉盘连词 · So Clover 中文原型</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-board" class="skip-link">跳至游戏面板</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="seal-mark" aria-hidden="true">连</span>
+      <div>
+        <h1>玉盘连词 <span class="brand-sub">So Clover 中文原型</span></h1>
+        <p class="brand-tagline">每条外边连接两个词 · 旋转排布 · 写下你的联想词</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="shape-switcher" role="group" aria-label="选择底盘形状">
+        <button type="button" class="shape-btn" data-sides="3" aria-pressed="false">
+          <span class="shape-name">三才玉印</span>
+          <span class="shape-meta">3边 · 3卡</span>
+        </button>
+        <button type="button" class="shape-btn" data-sides="4" aria-pressed="true">
+          <span class="shape-name">海棠花窗</span>
+          <span class="shape-meta">4边 · 4卡</span>
+        </button>
+        <button type="button" class="shape-btn" data-sides="5" aria-pressed="false">
+          <span class="shape-name">五瓣梅花</span>
+          <span class="shape-meta">5边 · 5卡</span>
+        </button>
+      </div>
+
+      <div class="toggle-group" role="group" aria-label="显示选项">
+        <button type="button" id="toggle-pinyin" class="pill-btn" aria-pressed="true">拼音</button>
+        <button type="button" id="toggle-english" class="pill-btn" aria-pressed="false">English</button>
+        <button type="button" id="open-help-btn" class="pill-btn">玩法与词库</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-board" class="workspace" tabindex="-1">
+    <section class="board-stage" aria-label="玉盘底盘区域">
+      <div class="stage-toolbar">
+        <div class="mode-badge" id="mode-badge">出题模式 · 自由旋转与联想</div>
+        <div class="stage-actions">
+          <button type="button" id="btn-new-deal" class="btn btn-primary">发新牌</button>
+          <button type="button" id="btn-auto-place" class="btn btn-secondary">随机摆牌</button>
+          <button type="button" id="btn-clear-board" class="btn btn-ghost">全部收回</button>
+        </div>
+      </div>
+
+      <div class="board-canvas-wrap" id="board-canvas-wrap">
+        <svg id="board-svg" class="board-svg" viewBox="0 0 1000 1000" role="img" aria-label="中文连词底盘与词卡">
+          <defs>
+            <radialGradient id="jade-grad" cx="45%" cy="35%" r="70%">
+              <stop offset="0%" stop-color="#2c695c"/>
+              <stop offset="65%" stop-color="#1d4b41"/>
+              <stop offset="100%" stop-color="#14362f"/>
+            </radialGradient>
+            <linearGradient id="gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#e5c57e"/>
+              <stop offset="50%" stop-color="#c39543"/>
+              <stop offset="100%" stop-color="#9e7229"/>
+            </linearGradient>
+            <filter id="card-shadow" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#0d221d" flood-opacity="0.32"/>
+            </filter>
+            <filter id="board-shadow" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#2d2013" flood-opacity="0.2"/>
+            </filter>
+          </defs>
+          <g id="placemat-layer"></g>
+          <g id="slots-layer"></g>
+          <g id="cards-layer"></g>
+        </svg>
+
+        <!-- HTML overlay for accessible clue inputs and card action controls -->
+        <div id="clue-overlay" class="clue-overlay"></div>
+        <div id="card-controls-overlay" class="card-controls-overlay"></div>
+      </div>
+
+      <p class="board-hint" id="board-hint">
+        点击底盘上的词卡可选中或顺时针旋转；选中手牌或底盘词卡后点击另一卡槽即可放置或互换。
+      </p>
+    </section>
+
+    <aside class="side-panel" aria-label="手牌与线索面板">
+      <div class="panel-card playtest-card">
+        <div class="panel-header">
+          <h2>猜题测试 <span class="panel-sub">Playtest</span></h2>
+          <label class="decoy-check">
+            <input type="checkbox" id="chk-decoy" checked>
+            <span>加入 1 张干扰牌</span>
+          </label>
+        </div>
+        <p class="panel-desc" id="playtest-desc">
+          放满词卡并写好每条边的联想词后，可以打乱词卡自己试猜，或交给朋友还原！
+        </p>
+        <div class="playtest-actions" id="playtest-actions">
+          <button type="button" id="btn-start-guess" class="btn btn-accent">打乱词卡 · 开始猜题</button>
+        </div>
+        <div class="guess-result" id="guess-result" aria-live="polite" hidden></div>
+      </div>
+
+      <div class="panel-card tray-card">
+        <div class="panel-header">
+          <h2>手牌区 <span class="panel-sub" id="tray-count">0 张</span></h2>
+          <button type="button" id="btn-draw-extra" class="btn-link">+ 抽一张替换牌</button>
+        </div>
+        <div id="card-tray" class="card-tray" aria-label="未放置的词卡"></div>
+      </div>
+
+      <div class="panel-card summary-card">
+        <div class="panel-header">
+          <h2>各边连词一览</h2>
+        </div>
+        <ul id="edge-summary-list" class="edge-summary-list"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog id="help-dialog" class="modal-dialog" aria-labelledby="help-dialog-title" closedby="any">
+    <div class="modal-header">
+      <h2 id="help-dialog-title">玩法说明与自定义词库</h2>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="关闭窗口">✕</button>
+      </form>
+    </div>
+    <div class="modal-body">
+      <section>
+        <h3>如何试玩中文版？</h3>
+        <ol class="help-list">
+          <li><strong>选择底盘：</strong>支持 3 边（三才玉印）、4 边（海棠花窗，经典规格）、5 边（五瓣梅花）。无论几条边，每条外边都恰好由<strong>两个词</strong>组成。</li>
+          <li><strong>摆放与旋转：</strong>点击词卡即可旋转（或使用卡片上的 ↺ / ↻ 按钮，选中后也可按键盘 <kbd>R</kbd> 旋转）。先点击一张卡，再点击目标卡槽即可放入或互换位置。</li>
+          <li><strong>写下联想词：</strong>在底盘每条外边的输入框里，写下一个能同时关联这两个词的中文线索词（不能包含原词里的字）。</li>
+          <li><strong>猜题测试：</strong>写好线索后，点“打乱词卡 · 开始猜题”，系统会保留你的线索并打乱词卡（可选加 1 张干扰牌），方便测试中文联想是否清晰好猜！</li>
+        </ol>
+      </section>
+
+      <section class="custom-pool-section">
+        <h3>自定义词库（可选）</h3>
+        <p class="panel-desc">每行输入一个中文词（可用逗号或空格分隔）。留空则使用内置的 200+ 精选中文词库。</p>
+        <label for="custom-words-input" class="visually-hidden">自定义中文词库</label>
+        <textarea id="custom-words-input" rows="5" placeholder="例如：月亮, 饺子, 功夫, 夜市, 闪电, 灯笼, 熊猫, 茶馆..."></textarea>
+        <div class="modal-actions">
+          <button type="button" id="btn-apply-custom-pool" class="btn btn-primary">应用词库并发新牌</button>
+          <button type="button" id="btn-reset-default-pool" class="btn btn-ghost">恢复内置词库</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
