@@ -1,4 +1,5 @@
 import { WORD_POOL } from "./words.js";
+import { getClueSuggestions } from "./hints.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -95,6 +96,8 @@ const els = {
   togglePinyin: document.getElementById("toggle-pinyin"),
   toggleEnglish: document.getElementById("toggle-english"),
   helpDialog: document.getElementById("help-dialog"),
+  hintDialog: document.getElementById("hint-dialog"),
+  hintDialogBody: document.getElementById("hint-dialog-body"),
   customWordsInput: document.getElementById("custom-words-input"),
   announcer: document.getElementById("live-announcer"),
 };
@@ -1114,7 +1117,30 @@ function renderClues(geom) {
       }
     });
 
-    box.append(label, input);
+    const inputRow = document.createElement("div");
+    inputRow.className = "clue-input-row";
+    inputRow.appendChild(input);
+
+    if (state.mode === "edit") {
+      const helpBtn = document.createElement("button");
+      helpBtn.type = "button";
+      helpBtn.className = "clue-help-btn";
+      helpBtn.textContent = "?";
+      helpBtn.disabled = !(wordA && wordB);
+      helpBtn.setAttribute(
+        "aria-label",
+        wordA && wordB
+          ? `查看「${wordA.zh}」与「${wordB.zh}」的词义和连词示例`
+          : `${edge.name} 词义与连词示例（需先放满两张词卡）`
+      );
+      helpBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openHintDialog(edge.index);
+      });
+      inputRow.appendChild(helpBtn);
+    }
+
+    box.append(label, inputRow);
     els.clueOverlay.appendChild(box);
   });
 
@@ -1306,6 +1332,125 @@ function renderAll() {
   renderTray();
   renderEdgeSummary(geom);
   renderModeUI();
+}
+
+// Hint / Explainer Dialog
+let activeHintState = null; // { edgeIndex, wordA, wordB, suggestions, idx }
+
+function openHintDialog(edgeIndex) {
+  const { wordA, wordB } = getOuterEdgePair(edgeIndex);
+  if (!wordA || !wordB) return;
+
+  const suggestions = getClueSuggestions(wordA, wordB);
+  activeHintState = { edgeIndex, wordA, wordB, suggestions, idx: 0 };
+  renderHintDialogBody();
+  els.hintDialog.showModal();
+}
+
+function renderHintDialogBody() {
+  if (!activeHintState) return;
+  const { edgeIndex, wordA, wordB, suggestions, idx } = activeHintState;
+  const current = suggestions[idx];
+  const body = els.hintDialogBody;
+  body.innerHTML = "";
+
+  const pairGrid = document.createElement("div");
+  pairGrid.className = "hint-pair-grid";
+
+  const makeWordCard = (w) => {
+    const card = document.createElement("div");
+    card.className = "hint-word-card";
+    const zh = document.createElement("div");
+    zh.className = "hint-word-zh";
+    zh.textContent = w.zh;
+    card.appendChild(zh);
+    if (w.py) {
+      const py = document.createElement("div");
+      py.className = "hint-word-py";
+      py.textContent = w.py;
+      card.appendChild(py);
+    }
+    const en = document.createElement("div");
+    en.className = "hint-word-en";
+    en.textContent = w.en || "自定义词";
+    card.appendChild(en);
+    return card;
+  };
+
+  const plus = document.createElement("div");
+  plus.className = "hint-plus";
+  plus.setAttribute("aria-hidden", "true");
+  plus.textContent = "+";
+
+  pairGrid.append(makeWordCard(wordA), plus, makeWordCard(wordB));
+  body.appendChild(pairGrid);
+
+  if (current) {
+    const box = document.createElement("div");
+    box.className = "hint-example-box";
+
+    const kicker = document.createElement("div");
+    kicker.className = "hint-example-kicker";
+    kicker.textContent = "参考联想词 · Example Connecting Clue";
+
+    const mainRow = document.createElement("div");
+    mainRow.className = "hint-example-main";
+
+    const zhEl = document.createElement("span");
+    zhEl.className = "hint-example-zh";
+    zhEl.textContent = current.zh;
+
+    const metaEl = document.createElement("span");
+    metaEl.className = "hint-example-meta";
+    metaEl.textContent = `${current.py} · ${current.en}`;
+
+    mainRow.append(zhEl, metaEl);
+
+    const whyZh = document.createElement("p");
+    whyZh.className = "hint-why-zh";
+    whyZh.textContent = current.whyZh;
+
+    const whyEn = document.createElement("p");
+    whyEn.className = "hint-why-en";
+    whyEn.textContent = current.whyEn;
+
+    box.append(kicker, mainRow, whyZh, whyEn);
+    body.appendChild(box);
+
+    const actions = document.createElement("div");
+    actions.className = "modal-actions";
+
+    const btnUse = document.createElement("button");
+    btnUse.type = "button";
+    btnUse.className = "btn btn-primary";
+    btnUse.textContent = `填入「${current.zh}」`;
+    btnUse.addEventListener("click", () => {
+      state.clues[edgeIndex] = current.zh;
+      els.hintDialog.close();
+      renderAll();
+      announce(`已填入参考联想词「${current.zh}」。`);
+    });
+    actions.appendChild(btnUse);
+
+    if (suggestions.length > 1) {
+      const btnNext = document.createElement("button");
+      btnNext.type = "button";
+      btnNext.className = "btn btn-secondary";
+      btnNext.textContent = "换一个思路";
+      btnNext.addEventListener("click", () => {
+        activeHintState.idx = (activeHintState.idx + 1) % suggestions.length;
+        renderHintDialogBody();
+      });
+      actions.appendChild(btnNext);
+
+      const counter = document.createElement("span");
+      counter.className = "hint-counter";
+      counter.textContent = `${idx + 1} / ${suggestions.length}`;
+      actions.appendChild(counter);
+    }
+
+    body.appendChild(actions);
+  }
 }
 
 // Event Wiring
