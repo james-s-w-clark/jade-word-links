@@ -1,6 +1,6 @@
 # ADR 0002: Wavelength-Inspired Round Flow & Tactile Card Controls
 
-- **Status:** Proposed (Controls implemented; multiplayer round flow next)
+- **Status:** Accepted (Controls and pass-and-play Party Round implemented; networked room sync optional future)
 - **Date:** 2026-12-26
 
 ## Context
@@ -17,10 +17,10 @@ On the interaction side, single-clicking a card to both select and rotate create
 1. **Tactile card controls (implemented now):**
    - **Double-tap / double-click** or **right-click** a placed card to rotate it clockwise immediately.
    - **Single-click** selects/swaps cards cleanly without accidental rotation, while keeping floating `↺` / `↻` / `↓` controls and keyboard shortcuts (`R`, arrow keys) available.
-2. **Target multiplayer round flow (next milestone):**
-   - **Phase 1 — Simultaneous Clue Writing (`All Write`):** Every player gets their own private placemat + random cards and submits clues for all outer edges in parallel.
-   - **Phase 2 — Sequential Reveal (`Reveal 1 by 1`):** The active player's board is shown to the rest of the room with clues locked and cards scrambled (+1 decoy card).
-   - **Phase 3 — Live Discussion & Collaborative Manipulation (`Discuss & Move`):** Guessers move and rotate cards on the shared placemat in real time (like the Wavelength dial), then lock in to reveal the score and advance to the next player's board.
+2. **Multiplayer round flow (implemented as pass-and-play Party Round `多人局`):**
+   - **Phase 1 — Private Clue Writing (`All Write`):** Every player gets their own private placemat + random cards behind a privacy handoff curtain and submits clues for all outer edges.
+   - **Phase 2 — Sequential Reveal (`Reveal 1 by 1`):** Each player's board is revealed one by one with clues locked and cards scrambled (+ optional 1 decoy card).
+   - **Phase 3 — Live Discussion, Scoring & Summary (`Discuss & Move`):** Guessers move and rotate cards on the shared placemat, lock in to score (`✓` / `✗`), advance to the next board, and view a final cooperative team scoreboard.
 
 ## Consequences
 

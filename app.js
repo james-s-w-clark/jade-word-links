@@ -73,6 +73,7 @@ const state = {
   highlightedEdge: null, // null | sideIndex
   solution: null, // saved slots snapshot when entering guess mode
   checkFeedback: null, // null | { matches: boolean[], score: number }
+  party: null, // null | { players, phase, currentIdx, boards }
 };
 
 let nextCardNum = 1;
@@ -97,6 +98,14 @@ const els = {
   togglePinyin: document.getElementById("toggle-pinyin"),
   toggleEnglish: document.getElementById("toggle-english"),
   helpDialog: document.getElementById("help-dialog"),
+  partyDialog: document.getElementById("party-dialog"),
+  partyPlayerCount: document.getElementById("party-player-count"),
+  partyNamesGrid: document.getElementById("party-names-grid"),
+  privacyCurtain: document.getElementById("privacy-curtain"),
+  privacyKicker: document.getElementById("privacy-kicker"),
+  privacyTitle: document.getElementById("privacy-title"),
+  privacyDesc: document.getElementById("privacy-desc"),
+  btnPrivacyReady: document.getElementById("btn-privacy-ready"),
   hintDialog: document.getElementById("hint-dialog"),
   hintDialogBody: document.getElementById("hint-dialog-body"),
   customWordsInput: document.getElementById("custom-words-input"),
@@ -1263,6 +1272,17 @@ function renderTray() {
 function renderEdgeSummary(geom) {
   els.edgeSummaryList.innerHTML = "";
 
+  if (
+    state.party &&
+    (state.party.phase === "write-handoff" || state.party.phase === "reveal-handoff")
+  ) {
+    const li = document.createElement("li");
+    li.className = "tray-empty";
+    li.textContent = "屏幕交接中，已隐藏上一位玩家的词卡与线索。";
+    els.edgeSummaryList.appendChild(li);
+    return;
+  }
+
   geom.edges.forEach((edge) => {
     const { wordA, wordB } = getOuterEdgePair(edge.index);
     const clue = (state.clues[edge.index] || "").trim();
@@ -1315,8 +1335,50 @@ function renderEdgeSummary(geom) {
   });
 }
 
-// Rendering: Mode & Playtest Controls
+// Rendering: Mode, Party Round & Playtest Controls
+function renderPrivacyCurtain() {
+  const p = state.party;
+  if (!p || (p.phase !== "write-handoff" && p.phase !== "reveal-handoff" && p.phase !== "summary")) {
+    els.privacyCurtain.hidden = true;
+    return;
+  }
+
+  els.privacyCurtain.hidden = false;
+  const playerName = p.players[p.currentIdx] || "";
+
+  if (p.phase === "write-handoff") {
+    els.privacyKicker.textContent = `阶段 1 / 2 · 秘密出题（第 ${p.currentIdx + 1} / ${p.players.length} 位）`;
+    els.privacyTitle.textContent = `请将屏幕交给 ${playerName}`;
+    els.privacyDesc.textContent =
+      "其他玩家请暂时回避。点击下方按钮查看你的专属词卡并写下每条边的联想词。";
+    els.btnPrivacyReady.textContent = `我是 ${playerName} · 开始出题`;
+  } else if (p.phase === "reveal-handoff") {
+    els.privacyKicker.textContent = `阶段 2 / 2 · 逐盘揭晓（第 ${p.currentIdx + 1} / ${p.players.length} 盘）`;
+    els.privacyTitle.textContent = `即将揭晓：${playerName} 的玉盘`;
+    els.privacyDesc.textContent =
+      `${playerName} 保持微笑不要提示，其余玩家一起讨论并移动/旋转词卡还原！`;
+    els.btnPrivacyReady.textContent = `开始猜 ${playerName} 的玉盘`;
+  } else if (p.phase === "summary") {
+    const totalScore = p.boards.reduce((acc, b) => acc + (b.score || 0), 0);
+    const maxScore = p.boards.length * state.sides;
+    els.privacyKicker.textContent = "多人派对局 · 本局总结";
+    els.privacyTitle.textContent = `团队总分：${totalScore} / ${maxScore}`;
+    els.privacyDesc.textContent =
+      totalScore === maxScore
+        ? "默契满分！所有玉盘全部精准还原！"
+        : "可以在右侧查看每盘得分，或直接再来一局！";
+    els.btnPrivacyReady.textContent = "再来一局（同批玩家）";
+  }
+}
+
 function renderModeUI() {
+  renderPrivacyCurtain();
+
+  if (state.party) {
+    renderPartyModeUI();
+    return;
+  }
+
   if (state.mode === "edit") {
     els.modeBadge.textContent = `出题模式 · ${BOARD_CONFIGS[state.sides].name}（${state.sides}边）`;
     els.modeBadge.classList.remove("guessing");
@@ -1384,6 +1446,296 @@ function renderAll() {
   renderTray();
   renderEdgeSummary(geom);
   renderModeUI();
+}
+
+function renderPartyModeUI() {
+  const p = state.party;
+  const playerName = p.players[p.currentIdx] || "";
+  els.playtestActions.innerHTML = "";
+
+  if (p.phase === "write" || p.phase === "write-handoff") {
+    els.modeBadge.textContent = `多人出题 · ${playerName}（${p.currentIdx + 1}/${p.players.length}）`;
+    els.modeBadge.classList.remove("guessing");
+    els.boardHint.textContent =
+      "双击或右键词卡顺时针旋转，写好每条边的联想词后点击右侧「提交我的玉盘」。";
+    els.playtestDesc.textContent =
+      `正在为 ${playerName} 秘密出题。写完后屏幕会自动遮挡并交给下一位玩家。`;
+
+    const btnSubmit = document.createElement("button");
+    btnSubmit.type = "button";
+    btnSubmit.className = "btn btn-accent";
+    btnSubmit.textContent = `提交 ${playerName} 的玉盘`;
+    btnSubmit.addEventListener("click", submitPartyWriteBoard);
+
+    const btnQuit = document.createElement("button");
+    btnQuit.type = "button";
+    btnQuit.className = "btn btn-ghost";
+    btnQuit.textContent = "退出多人局";
+    btnQuit.addEventListener("click", exitPartyMode);
+
+    els.playtestActions.append(btnSubmit, btnQuit);
+    els.guessResult.hidden = true;
+  } else if (p.phase === "reveal" || p.phase === "reveal-handoff") {
+    const board = p.boards[p.currentIdx];
+    els.modeBadge.textContent = `逐盘猜题 · ${playerName} 的玉盘（${p.currentIdx + 1}/${p.players.length}）`;
+    els.modeBadge.classList.add("guessing");
+    els.boardHint.textContent =
+      "大家一起讨论，点选或拖拽手牌到底盘，双击或右键旋转词卡，确定后锁定计分！";
+    els.playtestDesc.textContent =
+      `正在还原 ${playerName} 的玉盘线索。还原完成后点击「锁定并计分」。`;
+
+    const btnLock = document.createElement("button");
+    btnLock.type = "button";
+    btnLock.className = "btn btn-primary";
+    btnLock.textContent = "锁定并计分";
+    btnLock.addEventListener("click", lockPartyGuess);
+
+    const btnReveal = document.createElement("button");
+    btnReveal.type = "button";
+    btnReveal.className = "btn btn-secondary";
+    btnReveal.textContent = "显示原解";
+    btnReveal.addEventListener("click", revealSolution);
+
+    els.playtestActions.append(btnLock, btnReveal);
+
+    if (board && board.score !== null) {
+      const isLast = p.currentIdx >= p.players.length - 1;
+      const btnNext = document.createElement("button");
+      btnNext.type = "button";
+      btnNext.className = "btn btn-accent";
+      btnNext.textContent = isLast ? "查看本局总分" : `下一盘（${p.players[p.currentIdx + 1]}）`;
+      btnNext.addEventListener("click", advancePartyReveal);
+      els.playtestActions.appendChild(btnNext);
+    }
+
+    const btnQuit = document.createElement("button");
+    btnQuit.type = "button";
+    btnQuit.className = "btn btn-ghost";
+    btnQuit.textContent = "退出多人局";
+    btnQuit.addEventListener("click", exitPartyMode);
+    els.playtestActions.appendChild(btnQuit);
+
+    if (state.checkFeedback) {
+      els.guessResult.hidden = false;
+      const isWin = state.checkFeedback.score === state.sides;
+      els.guessResult.className = `guess-result${isWin ? " win" : ""}`;
+      els.guessResult.textContent = isWin
+        ? `${playerName} 的玉盘全部还原！得 ${state.checkFeedback.score} / ${state.sides} 分！`
+        : `${playerName} 的玉盘得分：${state.checkFeedback.score} / ${state.sides}（✓ 正确，✗ 有误）。`;
+    } else {
+      els.guessResult.hidden = true;
+    }
+  } else if (p.phase === "summary") {
+    const totalScore = p.boards.reduce((acc, b) => acc + (b.score || 0), 0);
+    const maxScore = p.boards.length * state.sides;
+    els.modeBadge.textContent = `多人局结束 · 团队总分 ${totalScore} / ${maxScore}`;
+    els.modeBadge.classList.remove("guessing");
+    els.playtestDesc.textContent = "所有玉盘已揭晓完毕，下面是本局每盘的还原得分：";
+
+    const btnReplay = document.createElement("button");
+    btnReplay.type = "button";
+    btnReplay.className = "btn btn-accent";
+    btnReplay.textContent = "再来一局";
+    btnReplay.addEventListener("click", () => startPartyRound(p.players));
+
+    const btnQuit = document.createElement("button");
+    btnQuit.type = "button";
+    btnQuit.className = "btn btn-ghost";
+    btnQuit.textContent = "返回自由练习";
+    btnQuit.addEventListener("click", exitPartyMode);
+
+    els.playtestActions.append(btnReplay, btnQuit);
+
+    els.guessResult.hidden = false;
+    els.guessResult.className = `guess-result${totalScore === maxScore ? " win" : ""}`;
+    els.guessResult.innerHTML = "";
+    const title = document.createElement("div");
+    title.textContent = `团队合作总分：${totalScore} / ${maxScore}`;
+    const list = document.createElement("ul");
+    list.className = "party-score-list";
+    p.boards.forEach((b) => {
+      const li = document.createElement("li");
+      li.className = "party-score-row";
+      li.innerHTML = `<span>${b.playerName}</span><strong>${b.score ?? 0} / ${state.sides}</strong>`;
+      list.appendChild(li);
+    });
+    els.guessResult.append(title, list);
+  }
+}
+
+// Party Round Flow Actions (Wavelength-inspired: All Write -> Reveal 1 by 1 -> Discuss & Score)
+function renderPartyNameInputs() {
+  const count = Number(els.partyPlayerCount.value) || 3;
+  const existing = [...els.partyNamesGrid.querySelectorAll("input")].map((i) => i.value.trim());
+  els.partyNamesGrid.innerHTML = "";
+  for (let i = 0; i < count; i++) {
+    const wrap = document.createElement("div");
+    wrap.className = "party-name-field";
+    const id = `party-player-${i + 1}`;
+    const label = document.createElement("label");
+    label.setAttribute("for", id);
+    label.textContent = `玩家 ${i + 1}`;
+    const input = document.createElement("input");
+    input.type = "text";
+    input.id = id;
+    input.value = existing[i] || `玩家 ${i + 1}`;
+    input.maxLength = 16;
+    wrap.append(label, input);
+    els.partyNamesGrid.appendChild(wrap);
+  }
+}
+
+function startPartyRound(playerNames) {
+  const players = playerNames.map((n, i) => (n && n.trim()) || `玩家 ${i + 1}`);
+  state.party = {
+    players,
+    phase: "write-handoff",
+    currentIdx: 0,
+    boards: [],
+  };
+  state.mode = "edit";
+  state.solution = null;
+  state.checkFeedback = null;
+  state.selected = null;
+  renderAll();
+  announce(`多人派对局开始，共 ${players.length} 位玩家，请将屏幕交给 ${players[0]}。`);
+}
+
+function handlePrivacyReady() {
+  const p = state.party;
+  if (!p) return;
+
+  if (p.phase === "write-handoff") {
+    p.phase = "write";
+    dealNewCards({ autoPlace: true });
+    announce(`轮到 ${p.players[p.currentIdx]} 秘密出题。`);
+  } else if (p.phase === "reveal-handoff") {
+    loadPartyRevealBoard(p.currentIdx);
+  } else if (p.phase === "summary") {
+    startPartyRound(p.players);
+  }
+}
+
+function submitPartyWriteBoard() {
+  const p = state.party;
+  if (!p || p.phase !== "write") return;
+
+  if (!state.slots.every(Boolean)) {
+    els.guessResult.hidden = false;
+    els.guessResult.className = "guess-result";
+    els.guessResult.textContent = "请先放满所有卡槽，再提交你的玉盘。";
+    return;
+  }
+
+  const missingClues = state.clues.filter((c) => !c.trim()).length;
+  if (missingClues > 0) {
+    els.guessResult.hidden = false;
+    els.guessResult.className = "guess-result";
+    els.guessResult.textContent = `还有 ${missingClues} 条边未填写联想词（可点击输入框旁的 ? 获取灵感）。`;
+    return;
+  }
+
+  p.boards.push({
+    playerName: p.players[p.currentIdx],
+    cards: state.cards.map((c) => ({ ...c, words: [...c.words] })),
+    solution: state.slots.map((s) => ({ ...s })),
+    clues: [...state.clues],
+    score: null,
+  });
+
+  if (p.currentIdx + 1 < p.players.length) {
+    p.currentIdx += 1;
+    p.phase = "write-handoff";
+    state.selected = null;
+    renderAll();
+    announce(`已提交，请将屏幕交给 ${p.players[p.currentIdx]}。`);
+  } else {
+    p.currentIdx = 0;
+    p.phase = "reveal-handoff";
+    state.selected = null;
+    renderAll();
+    announce(`所有玩家已完成出题，准备逐盘揭晓！`);
+  }
+}
+
+function loadPartyRevealBoard(boardIndex) {
+  const p = state.party;
+  if (!p) return;
+  const board = p.boards[boardIndex];
+  if (!board) return;
+
+  p.phase = "reveal";
+  state.mode = "guess";
+  state.cards = board.cards.map((c) => ({ ...c, words: [...c.words] }));
+  state.solution = board.solution.map((s) => ({ ...s }));
+  state.clues = [...board.clues];
+
+  const cardIds = board.solution.map((s) => s.cardId);
+
+  if (els.chkDecoy.checked) {
+    const usedWords = new Set(
+      state.cards.flatMap((c) => c.words.map((w) => w.zh))
+    );
+    const pool = getActiveWordPool();
+    const fresh = shuffle(pool.filter((w) => !usedWords.has(w.zh)));
+    const fallback = shuffle(pool);
+    const decoy = {
+      id: `decoy-${nextCardNum++}`,
+      label: "干扰牌?",
+      words: [...fresh, ...fallback].slice(0, CARD_SIDES),
+      isDecoy: true,
+    };
+    state.cards.push(decoy);
+    cardIds.push(decoy.id);
+  }
+
+  const shuffledIds = shuffle(cardIds);
+  shuffledIds.forEach((id, idx) => {
+    const c = getCardById(id);
+    if (c) c.guessLabel = `词卡 ${String.fromCharCode(65 + idx)}`;
+  });
+
+  state.slots = Array(state.sides).fill(null);
+  state.tray = shuffledIds;
+  state.selected = null;
+  state.checkFeedback = null;
+  renderAll();
+  announce(`已揭晓 ${board.playerName} 的玉盘，开始讨论并还原词卡！`);
+}
+
+function lockPartyGuess() {
+  const p = state.party;
+  if (!p || p.phase !== "reveal") return;
+  checkGuessAnswer();
+  const board = p.boards[p.currentIdx];
+  if (board && state.checkFeedback && board.score === null) {
+    board.score = state.checkFeedback.score;
+  }
+  renderModeUI();
+}
+
+function advancePartyReveal() {
+  const p = state.party;
+  if (!p) return;
+  if (p.currentIdx + 1 < p.players.length) {
+    p.currentIdx += 1;
+    p.phase = "reveal-handoff";
+    state.selected = null;
+    state.checkFeedback = null;
+    renderAll();
+    announce(`准备揭晓下一盘：${p.players[p.currentIdx]} 的玉盘。`);
+  } else {
+    p.phase = "summary";
+    state.selected = null;
+    renderAll();
+    announce("全部玉盘已揭晓，显示团队总分。");
+  }
+}
+
+function exitPartyMode() {
+  state.party = null;
+  dealNewCards({ autoPlace: true });
+  announce("已返回自由练习模式。");
 }
 
 // Hint / Explainer Dialog
@@ -1513,6 +1865,7 @@ function setupEvents() {
       const sides = Number(btn.dataset.sides);
       if (sides === state.sides) return;
       state.sides = sides;
+      state.party = null;
       document.querySelectorAll(".shape-btn").forEach((b) => {
         b.setAttribute("aria-pressed", String(Number(b.dataset.sides) === sides));
       });
@@ -1545,6 +1898,23 @@ function setupEvents() {
   document.getElementById("open-help-btn").addEventListener("click", () => {
     els.helpDialog.showModal();
   });
+
+  // Party Round dialog
+  document.getElementById("open-party-btn").addEventListener("click", () => {
+    renderPartyNameInputs();
+    els.partyDialog.showModal();
+  });
+  els.partyPlayerCount.addEventListener("change", renderPartyNameInputs);
+  document.getElementById("btn-start-party").addEventListener("click", () => {
+    const names = [...els.partyNamesGrid.querySelectorAll("input")].map((i) => i.value.trim());
+    els.partyDialog.close();
+    startPartyRound(names);
+  });
+  document.getElementById("btn-cancel-party").addEventListener("click", () => {
+    els.partyDialog.close();
+    if (state.party) exitPartyMode();
+  });
+  els.btnPrivacyReady.addEventListener("click", handlePrivacyReady);
 
   document.getElementById("btn-apply-custom-pool").addEventListener("click", () => {
     const raw = els.customWordsInput.value.trim();
