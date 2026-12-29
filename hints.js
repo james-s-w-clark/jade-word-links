@@ -1,6 +1,6 @@
 import { WORD_POOL } from "./words.js";
 
-// Genuine Chinese connecting-clue generator & bilingual explainer for So Clover++.
+// Genuine Chinese connecting-clue generator & bilingual explainer for Jade Word Links (玉盘连词).
 // Uses shared semantic tags and curated cross-theme bridges, always avoiding characters
 // that already appear in either target word.
 

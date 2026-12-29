@@ -1292,3 +1292,18 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+.site-footer {
+  max-width: 1120px;
+  margin: 1.5rem auto 1.25rem;
+  padding: 0.75rem 1rem 0;
+  border-top: 1px solid var(--border, rgba(0, 0, 0, 0.1));
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ink-muted, #5c6370);
+}
+
+.site-footer p {
+  margin: 0;
+}

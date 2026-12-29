@@ -1,6 +1,10 @@
-# 玉盘连词 · So Clover++ (Chinese Prototype)
+# 玉盘连词 · Jade Word Links
 
-A lightweight web prototype exploring how the cooperative word-association board game **So Clover!** works in Chinese—using traditional Chinese placemat motifs across 3-, 4-, and 5-sided geometries while keeping every outer edge to **two words** to connect.
+A lightweight web prototype exploring cooperative Chinese word-association across 3-, 4-, and 5-sided traditional Chinese placemat motifs, keeping every outer edge to **two words** to connect.
+
+> **Live App (GitHub Pages):** https://james-s-w-clark.github.io/jade-word-links/
+
+> **Unofficial Fan Prototype:** An unofficial, non-commercial Chinese language-learning prototype inspired by the cooperative word-association mechanic of *So Clover!* (by François Romain / Repos Production). Not affiliated with or endorsed by the publisher — if you enjoy the game, please pick up the physical board game! It's an absolute blast and great to see everyone's creativity and cooperation.
 
 ## Features
 
@@ -23,7 +27,7 @@ Then open [http://localhost:8765](http://localhost:8765).
 
 ## Architecture Decision Records
 
-- [ADR 0001: Chinese So Clover Prototype](docs/adr/0001-chinese-so-clover-prototype.md)
+- [ADR 0001: Chinese Word-Association Prototype](docs/adr/0001-chinese-so-clover-prototype.md)
 - [ADR 0002: Wavelength-Inspired Round Flow & Tactile Card Controls](docs/adr/0002-wavelength-flow-and-controls.md)
 - [ADR 0003: WCAG 2.2 AA Accessibility Standards](docs/adr/0003-wcag-accessibility-standards.md)
 - [ADR 0004: Universal Square Cards Across All Placemat Shapes](docs/adr/0004-universal-square-cards.md)
